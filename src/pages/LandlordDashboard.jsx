@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { entities } from "@/api/supabaseClient";
 import { useAuth } from "@/lib/AuthContext";
 import { Link } from "react-router-dom";
-import { DoorOpen, Users, CreditCard, LogOut, CheckCircle2, Clock, Building2, MapPin, AlertCircle, Wallet } from "lucide-react";
+import { DoorOpen, Users, CreditCard, LogOut, CheckCircle2, Clock, Building2, MapPin, AlertCircle, Wallet, Wrench } from "lucide-react";
 import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import PageHeader from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
@@ -23,11 +23,14 @@ export default function LandlordDashboard() {
 
   const loadData = async () => {
     try {
-      const props = await entities.Property.list();
+      const props = await entities.Property.filter({ landlord_id: profile?.id });
       setProperties(props);
       if (props.length > 0) {
+        const myPropertyIds = props.map(x => x.id);
         const allUnits = await entities.Unit.list();
-        setUnits(allUnits);
+        const filteredUnits = allUnits.filter(u => myPropertyIds.includes(u.property_id));
+        setUnits(filteredUnits);
+        
         // Fetch recent 5 for display, all current-month payments & invoices for stats
         const now = new Date();
         const currentMonth = now.toLocaleString("en", { month: "long", year: "numeric" });
@@ -37,10 +40,16 @@ export default function LandlordDashboard() {
           entities.Invoice.filter({ month_for: currentMonth }),
           entities.LandlordPayout.list("-created_date"),
         ]);
-        setPayments(recentPays);
-        setAllMonthPayments(monthPays);
-        setAllMonthInvoices(monthInvs);
-        setPayouts(payoutList || []);
+
+        const filteredRecentPays = recentPays.filter(p => myPropertyIds.includes(p.property_id));
+        const filteredMonthPays = monthPays.filter(p => myPropertyIds.includes(p.property_id));
+        const filteredMonthInvs = monthInvs.filter(i => myPropertyIds.includes(i.property_id));
+        const filteredPayouts = (payoutList || []).filter(p => myPropertyIds.includes(p.property_id));
+
+        setPayments(filteredRecentPays);
+        setAllMonthPayments(filteredMonthPays);
+        setAllMonthInvoices(filteredMonthInvs);
+        setPayouts(filteredPayouts);
       }
     } catch (e) {
       console.error(e);

@@ -9,28 +9,13 @@ const DefaultFallback = () => (
 );
 
 export default function ProtectedRoute({ fallback = <DefaultFallback />, unauthenticatedElement }) {
-  const { isAuthenticated, isLoadingAuth, profile, demoRole } = useAuth();
+  const { isAuthenticated, isLoadingAuth, profile } = useAuth();
 
-  // While auth is initializing, always show the loading fallback
-  if (isLoadingAuth) {
-    return fallback;
-  }
+  if (isLoadingAuth) return fallback;
+  if (!isAuthenticated) return unauthenticatedElement;
 
-  // Demo mode: bypass real auth once the mock session is ready
-  if (demoRole) {
-    return <Outlet />;
-  }
-
-
-
-  if (!isAuthenticated) {
-    return unauthenticatedElement;
-  }
-
-  // If authenticated but profile is missing the user hasn't been registered yet
-  if (!profile && !demoRole) {
-    return <UserNotRegisteredError />;
-  }
+  // Authenticated but profile not yet registered
+  if (!profile) return <UserNotRegisteredError />;
 
   return <Outlet />;
 }

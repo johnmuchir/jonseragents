@@ -30,8 +30,8 @@ const statusColors = {
 const filters = ["Open", "In Progress", "Completed", "All"];
 
 export default function AgentMaintenance() {
-  const { profile, demoRole } = useAuth();
-  const isAgent = demoRole === "agent" || profile?.role === "agent";
+  const { profile } = useAuth();
+  const isAgent = profile?.role === "agent";
 
   const [requests, setRequests] = useState([]);
   const [payouts, setPayouts] = useState([]);

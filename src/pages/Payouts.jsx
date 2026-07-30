@@ -25,9 +25,9 @@ const typeConfig = {
 };
 
 export default function Payouts() {
-  const { profile, demoRole, user } = useAuth();
+  const { profile, user } = useAuth();
   const { toast } = useToast();
-  const isAgent = demoRole === "agent" || profile?.role === "agent";
+  const isAgent = profile?.role === "agent";
 
   const [payouts, setPayouts] = useState([]);
   const [properties, setProperties] = useState([]);
@@ -59,7 +59,7 @@ export default function Payouts() {
     try {
       const [payoutData, propData, depData, releaseData, maintData] = await Promise.all([
         entities.LandlordPayout.list("-created_date"),
-        entities.Property.list(),
+        isAgent ? entities.Property.list() : entities.Property.filter({ landlord_id: profile.id }),
         supabase
           .from("tenant_deposits")
           .select("*, tenants(full_name, property_id, property_name)")

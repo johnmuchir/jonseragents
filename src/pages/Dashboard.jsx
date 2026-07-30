@@ -22,8 +22,9 @@ export default function Dashboard() {
 
   const loadData = async () => {
     try {
+      const isAgent = profile?.role === "agent";
       const [properties, units, tenants, payments, me, payoutList] = await Promise.all([
-        entities.Property.list(),
+        isAgent ? entities.Property.list() : entities.Property.filter({ landlord_id: profile.id }),
         entities.Unit.list(),
         entities.Tenant.filter({ status: "Active" }),
         entities.Payment.list("-payment_date", 5),
@@ -31,7 +32,13 @@ export default function Dashboard() {
         entities.LandlordPayout.list("-created_date"),
       ]);
 
-      const occupied = units.filter((u) => u.status === "Occupied").length;
+      const myPropertyIds = properties.map(x => x.id);
+      const filteredUnits = isAgent ? units : units.filter(x => myPropertyIds.includes(x.property_id));
+      const filteredTenants = isAgent ? tenants : tenants.filter(x => myPropertyIds.includes(x.property_id));
+      const filteredPayments = isAgent ? payments : payments.filter(x => myPropertyIds.includes(x.property_id));
+      const filteredPayouts = isAgent ? (payoutList || []) : (payoutList || []).filter(x => myPropertyIds.includes(x.property_id));
+
+      const occupied = filteredUnits.filter((u) => u.status === "Occupied").length;
       const now = new Date();
       const currentMonth = now.toLocaleString("en", { month: "long", year: "numeric" });
 
@@ -41,26 +48,29 @@ export default function Dashboard() {
         entities.Invoice.filter({ month_for: currentMonth }),
       ]);
 
-      const invoiced = monthInvoices.reduce((s, i) => s + (i.total || 0), 0);
-      const collected = monthInvoices.reduce((s, i) => s + (i.amount_paid || 0), 0);
-      const pending = allMonthPayments.filter((p) => p.status === "Pending").reduce((s, p) => s + (p.amount || 0), 0);
-      const outstanding = monthInvoices.reduce((s, i) =>
+      const filteredMonthPayments = isAgent ? allMonthPayments : allMonthPayments.filter(x => myPropertyIds.includes(x.property_id));
+      const filteredMonthInvoices = isAgent ? monthInvoices : monthInvoices.filter(x => myPropertyIds.includes(x.property_id));
+
+      const invoiced = filteredMonthInvoices.reduce((s, i) => s + (i.total || 0), 0);
+      const collected = filteredMonthInvoices.reduce((s, i) => s + (i.amount_paid || 0), 0);
+      const pending = filteredMonthPayments.filter((p) => p.status === "Pending").reduce((s, p) => s + (p.amount || 0), 0);
+      const outstanding = filteredMonthInvoices.reduce((s, i) =>
         i.status !== "Paid" ? s + Math.max(0, (i.total || 0) - (i.amount_paid || 0)) : s, 0
       );
 
       setStats({
         properties: properties.length,
-        totalUnits: units.length,
+        totalUnits: filteredUnits.length,
         occupied,
-        vacant: units.length - occupied,
-        tenants: tenants.length,
+        vacant: filteredUnits.length - occupied,
+        tenants: filteredTenants.length,
         invoiced,
         collected,
         pending,
         outstanding,
       });
-      setRecentPayments(payments);
-      setPayouts(payoutList || []);
+      setRecentPayments(filteredPayments);
+      setPayouts(filteredPayouts);
       setUser(me);
     } catch (e) {
       console.error(e);

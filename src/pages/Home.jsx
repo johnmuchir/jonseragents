@@ -1,20 +1,13 @@
-import React, { useState, useEffect } from "react";
+import React from "react";
+import { useAuth } from "@/lib/AuthContext";
 import AgentDashboard from "@/pages/AgentDashboard";
 import LandlordDashboard from "@/pages/LandlordDashboard";
 import TenantDashboard from "@/pages/TenantDashboard";
 import CaretakerDashboard from "@/pages/CaretakerDashboard";
-import LoadingSpinner from "@/components/shared/LoadingSpinner";
 
 export default function Home() {
-  const [loading, setLoading] = useState(true);
-  const [role, setRole] = useState(null);
-
-  useEffect(() => {
-    setRole(localStorage.getItem("demo_role") || "landlord");
-    setLoading(false);
-  }, []);
-
-  if (loading) return <LoadingSpinner />;
+  const { profile } = useAuth();
+  const role = profile?.role || "landlord";
 
   if (role === "tenant") return <TenantDashboard />;
   if (role === "agent") return <AgentDashboard />;

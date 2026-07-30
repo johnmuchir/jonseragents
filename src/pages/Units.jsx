@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { entities } from "@/api/supabaseClient";
+import { useAuth } from "@/lib/AuthContext";
 import { DoorOpen, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import PageHeader from "@/components/layout/PageHeader";
@@ -7,6 +8,7 @@ import EmptyState from "@/components/shared/EmptyState";
 import LoadingSpinner from "@/components/shared/LoadingSpinner";
 
 export default function Units() {
+  const { profile } = useAuth();
   const [units, setUnits] = useState([]);
   const [properties, setProperties] = useState([]);
   const [payments, setPayments] = useState([]);
@@ -19,21 +21,27 @@ export default function Units() {
   useEffect(() => {
     const load = async () => {
       try {
+        const isAgent = profile?.role === "agent";
         const [uts, props] = await Promise.all([
           entities.Unit.list("-created_date"),
-          entities.Property.list(),
+          isAgent ? entities.Property.list() : entities.Property.filter({ landlord_id: profile?.id }),
         ]);
-        setUnits(uts);
+        
+        const myPropertyIds = props.map(p => p.id);
+        const filteredUnits = isAgent ? uts : uts.filter(u => myPropertyIds.includes(u.property_id));
+        
+        setUnits(filteredUnits);
         setProperties(props);
         try {
           const pays = await entities.Payment.list("-payment_date", 200);
-          setPayments(pays);
+          const filteredPays = isAgent ? pays : pays.filter(p => myPropertyIds.includes(p.property_id));
+          setPayments(filteredPays);
         } catch (e) { console.error(e); }
       } catch (e) { console.error(e); }
       finally { setLoading(false); }
     };
     load();
-  }, []);
+  }, [profile]);
 
   const propMap = {};
   properties.forEach((p) => { propMap[p.id] = p.name; });

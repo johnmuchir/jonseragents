@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/components/ui/use-toast";
 
 export default function TenantUnit() {
-  const { user, demoRole } = useAuth();
+  const { user } = useAuth();
   const [tenant, setTenant] = useState(null);
   const [lease, setLease] = useState(null);
   const [deposits, setDeposits] = useState([]);
@@ -37,15 +37,7 @@ export default function TenantUnit() {
 
         if (tenantErr) throw tenantErr;
 
-        // Demo self-heal: stale cache? wipe and retry once
-        if (!tenantData && demoRole === "tenant") {
-          resetMockDb();
-          const { data: fresh } = await supabase
-            .from("tenants").select("*")
-            .eq("user_id", user.id).eq("status", "Active").maybeSingle();
-          tenantData = fresh;
-        }
-        
+
         if (tenantData) {
           setTenant(tenantData);
           
@@ -96,7 +88,7 @@ export default function TenantUnit() {
       }
     };
     loadTenantLease();
-  }, [user, demoRole]);
+  }, [user]);
 
   const handleNoticeSubmit = async (e) => {
     e.preventDefault();

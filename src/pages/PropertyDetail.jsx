@@ -24,7 +24,7 @@ const unitTypes = ["Bedsitter", "1 Bedroom", "2 Bedroom", "3 Bedroom", "Studio",
 export default function PropertyDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { profile, demoRole } = useAuth();
+  const { profile } = useAuth();
   
   const [property, setProperty] = useState(null);
   const [units, setUnits] = useState([]);
@@ -36,9 +36,8 @@ export default function PropertyDetail() {
   const [expandedUnitId, setExpandedUnitId] = useState(null);
   const [form, setForm] = useState({ unit_number: "", unit_type: "1 Bedroom", floor: "" });
   const [saving, setSaving] = useState(false);
+  const isAgent = profile?.role === "agent";
   const { toast } = useToast();
-
-  const isAgent = demoRole === "agent" || profile?.role === "agent";
 
   // Tab State
   const [activeTab, setActiveTab] = useState("units");
@@ -55,6 +54,7 @@ export default function PropertyDetail() {
     account_number: "",
     paybill_number: "",
     account_name: "",
+    mpesa_type: "paybill",
   });
   const [settingsImageFile, setSettingsImageFile] = useState(null);
   const [settingsContractFile, setSettingsContractFile] = useState(null);
@@ -80,6 +80,7 @@ export default function PropertyDetail() {
         account_number: property.account_number || "",
         paybill_number: property.paybill_number || "",
         account_name: property.account_name || "",
+        mpesa_type: property.mpesa_type || "paybill",
       });
       setExistingContractUrl(property.contract_url || null);
       setExistingComplianceUrl(property.compliance_url || null);
@@ -142,6 +143,63 @@ export default function PropertyDetail() {
   const handleSaveSettings = async (e) => {
     e.preventDefault();
     setSavingSettings(true);
+
+    const mpesaType = settingsForm.mpesa_type || "paybill";
+    const paybillNum = settingsForm.paybill_number.trim();
+    const accountName = settingsForm.account_name.trim();
+
+    if (paybillNum) {
+      if (mpesaType === "paybill") {
+        const digits = paybillNum.replace(/\D/g, "");
+        if (digits.length < 5 || digits.length > 7 || digits !== paybillNum) {
+          toast({
+            title: "Invalid Paybill Number",
+            description: "Paybill number must be a 5 to 7-digit numeric code.",
+            variant: "destructive",
+          });
+          setSavingSettings(false);
+          return;
+        }
+        if (!accountName) {
+          toast({
+            title: "Account Name Required",
+            description: "An account name or prefix (e.g. Unit Number) is required for Paybills.",
+            variant: "destructive",
+          });
+          setSavingSettings(false);
+          return;
+        }
+      } else if (mpesaType === "till") {
+        const digits = paybillNum.replace(/\D/g, "");
+        if (digits.length < 5 || digits.length > 6 || digits !== paybillNum) {
+          toast({
+            title: "Invalid Till Number",
+            description: "Buy Goods Till number must be a 5 or 6-digit numeric code.",
+            variant: "destructive",
+          });
+          setSavingSettings(false);
+          return;
+        }
+      } else if (mpesaType === "pochi") {
+        let cleanPhone = paybillNum.replace(/\D/g, "");
+        if (cleanPhone.startsWith("0")) {
+          cleanPhone = "254" + cleanPhone.slice(1);
+        } else if (cleanPhone.startsWith("7") || cleanPhone.startsWith("1")) {
+          cleanPhone = "254" + cleanPhone;
+        }
+        
+        if (cleanPhone.length !== 12 || !cleanPhone.startsWith("254")) {
+          toast({
+            title: "Invalid Pochi Phone Number",
+            description: "Please enter a valid Kenyan phone number (e.g. 0712345678) for Pochi La Biashara.",
+            variant: "destructive",
+          });
+          setSavingSettings(false);
+          return;
+        }
+      }
+    }
+
     try {
       let uploadedImageUrl = existingImageUrl;
       let uploadedContractUrl = existingContractUrl;
@@ -185,6 +243,7 @@ export default function PropertyDetail() {
           account_number: settingsForm.account_number.trim(),
           paybill_number: settingsForm.paybill_number.trim(),
           account_name: settingsForm.account_name.trim(),
+          mpesa_type: mpesaType,
           image_url: uploadedImageUrl,
           contract_url: uploadedContractUrl,
           compliance_url: uploadedComplianceUrl,
@@ -224,9 +283,11 @@ export default function PropertyDetail() {
         subtitle={property.location}
         backPath="/properties"
         action={
-          <Button size="sm" variant="secondary" onClick={() => setShowForm(true)} className="h-8 text-xs">
+         isAgent ? (
+           <Button size="sm" variant="secondary" onClick={() => setShowForm(true)} className="h-8 text-xs">
             <Plus className="w-4 h-4 mr-1" /> Unit
           </Button>
+         ) : undefined
         }
       />
       <div className="max-w-lg mx-auto px-4 py-4 space-y-4">
@@ -441,21 +502,58 @@ export default function PropertyDetail() {
                   onChange={(e) => setSettingsForm({ ...settingsForm, account_number: e.target.value })}
                 />
               </div>
+
+              {/* M-Pesa Account Type Selector */}
               <div>
-                <Label>Paybill Number (M-Pesa)</Label>
+                <Label>M-Pesa Account Type</Label>
+                <Select
+                  disabled={!isAgent}
+                  value={settingsForm.mpesa_type || "paybill"}
+                  onValueChange={(val) => setSettingsForm({ ...settingsForm, mpesa_type: val })}
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Select M-Pesa type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="paybill">Paybill (Business Shortcode)</SelectItem>
+                    <SelectItem value="till">Buy Goods Till Number</SelectItem>
+                    <SelectItem value="pochi">Pochi La Biashara (Phone Number)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label>
+                  {settingsForm.mpesa_type === "till"
+                    ? "Till Number"
+                    : settingsForm.mpesa_type === "pochi"
+                    ? "Pochi Phone Number"
+                    : "Paybill Number (M-Pesa)"}
+                </Label>
                 <Input
                   disabled={!isAgent}
-                  placeholder="e.g. 247247"
+                  placeholder={
+                    settingsForm.mpesa_type === "till"
+                      ? "e.g. 512345"
+                      : settingsForm.mpesa_type === "pochi"
+                      ? "e.g. 0712345678"
+                      : "e.g. 247247"
+                  }
                   value={settingsForm.paybill_number}
                   onChange={(e) => setSettingsForm({ ...settingsForm, paybill_number: e.target.value })}
                 />
               </div>
+
               <div>
-                <Label>Account Name</Label>
+                <Label>
+                  {settingsForm.mpesa_type === "paybill"
+                    ? "Account Name / Prefix (e.g. Riverside)"
+                    : "Account Name (Not applicable for Till/Pochi)"}
+                </Label>
                 <Input
-                  disabled={!isAgent}
-                  placeholder="M-Pesa Account Name / Business Name"
-                  value={settingsForm.account_name}
+                  disabled={!isAgent || settingsForm.mpesa_type !== "paybill"}
+                  placeholder={settingsForm.mpesa_type === "paybill" ? "e.g. Riverside" : "N/A"}
+                  value={settingsForm.mpesa_type === "paybill" ? settingsForm.account_name : ""}
                   onChange={(e) => setSettingsForm({ ...settingsForm, account_name: e.target.value })}
                 />
               </div>
@@ -528,11 +626,11 @@ export default function PropertyDetail() {
                   </AlertDialogTrigger>
                   <AlertDialogContent className="max-w-sm mx-auto">
                     <AlertDialogHeader>
-                      <AlertDialogTitle>Delete "{property.name}"?</AlertDialogTitle>
+                      <AlertDialogTitle>Delete &quot;{property.name}&quot;?</AlertDialogTitle>
                       <AlertDialogDescription>
                         This will permanently delete this property. Units and tenants linked to it will remain but lose their association.
                         <div className="mt-3 space-y-1.5 text-left">
-                          <Label className="text-xs font-semibold text-muted-foreground uppercase">Type the property name "{property.name}" to confirm:</Label>
+                          <Label className="text-xs font-semibold text-muted-foreground uppercase">Type the property name &quot;{property.name}&quot; to confirm:</Label>
                           <Input 
                             placeholder="Type property name" 
                             value={deleteConfirmText}

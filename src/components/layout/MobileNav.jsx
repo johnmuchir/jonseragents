@@ -24,9 +24,9 @@ const tenantNav = [
 
 export default function MobileNav() {
   const location = useLocation();
-  const { profile, demoRole, user } = useAuth();
+  const { profile, user } = useAuth();
   
-  const isTenant = demoRole === "tenant" || profile?.role === "tenant";
+  const isTenant = profile?.role === "tenant";
   const navItems = isTenant ? tenantNav : landlordNav;
   const [pendingNoticesCount, setPendingNoticesCount] = useState(0);
   const [isInactiveTenant, setIsInactiveTenant] = useState(false);

@@ -13,11 +13,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 const formatKES = (n) => `KES ${(n || 0).toLocaleString()}`;
 
 export default function UnitLeaseCard({ unit, leases, onLeaseUpdated, propertyName }) {
-  const { profile, demoRole } = useAuth();
+  const { profile } = useAuth();
   const { toast } = useToast();
   
   const activeLease = leases.find((l) => l.unit_id === unit.id && l.status === "Active");
-  const isAgent = demoRole === "agent" || profile?.role === "agent";
+  const isAgent = profile?.role === "agent";
 
   // Check-in state
   const [showCheckin, setShowCheckin] = useState(false);

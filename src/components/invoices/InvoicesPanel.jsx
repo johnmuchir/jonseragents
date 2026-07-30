@@ -28,7 +28,7 @@ function getMonthOptions() {
 }
 
 export default function InvoicesPanel() {
-    const { profile, demoRole } = useAuth();
+    const { profile } = useAuth();
     const [invoices, setInvoices] = useState([]);
     const [units, setUnits] = useState([]);
     const [leases, setLeases] = useState([]);
@@ -51,7 +51,7 @@ export default function InvoicesPanel() {
     const [filterProperty, setFilterProperty] = useState("");
     const [page, setPage] = useState(0);
 
-    const isAgent = demoRole === "agent" || profile?.role === "agent";
+    const isAgent = profile?.role === "agent";
     const today = new Date().toISOString().split("T")[0];
     const monthOptions = getMonthOptions();
     const totalPages = Math.ceil(totalCount / PAGE_SIZE);

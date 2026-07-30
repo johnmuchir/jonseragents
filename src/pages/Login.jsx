@@ -92,7 +92,7 @@ export default function Login() {
               </svg>
             </div>
             <p className="text-sm text-muted-foreground">
-              Check your inbox — we've sent a password reset link to{' '}
+              Check your inbox — we&apos;ve sent a password reset link to{' '}
               <span className="font-medium text-foreground">{email}</span>.
             </p>
           </div>
@@ -125,7 +125,7 @@ export default function Login() {
       subtitle="Sign in to manage your properties."
       footer={
         <span className="text-xs text-muted-foreground">
-          Don't have an account? Contact your agent for an invitation.
+          Don&apos;t have an account? Contact your agent for an invitation.
         </span>
       }
     >

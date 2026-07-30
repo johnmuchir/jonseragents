@@ -30,7 +30,7 @@ function getMonthOptions() {
 }
 
 export default function Payments() {
-    const { profile, demoRole } = useAuth();
+    const { profile } = useAuth();
     const [payments, setPayments] = useState([]);
     const [receipts, setReceipts] = useState([]);
     const [tenants, setTenants] = useState([]);
@@ -56,7 +56,7 @@ export default function Payments() {
     const [releaseNotes, setReleaseNotes] = useState("");
     const [releasing, setReleasing] = useState(false);
 
-    const isAgent = demoRole === "agent" || profile?.role === "agent";
+    const isAgent = profile?.role === "agent";
 
     useEffect(() => { loadData(); }, []);
 
@@ -67,17 +67,25 @@ export default function Payments() {
                 entities.Tenant.filter({ status: "Active" }),
                 entities.Invoice.list(),
                 entities.Receipt.list(),
-                entities.Property.list(),
+                isAgent ? entities.Property.list() : entities.Property.filter({ landlord_id: profile?.id }),
                 entities.PropertyAccount.list("-created_date", 100),
                 entities.TenantDeposit.list(),
             ]);
-            setPayments(p || []);
-            setTenants(t || []);
-            setInvoices(inv || []);
+
+            const myPropertyIds = props.map(x => x.id);
+            const filteredPayments = isAgent ? (p || []) : (p || []).filter(x => myPropertyIds.includes(x.property_id));
+            const filteredTenants = isAgent ? (t || []) : (t || []).filter(x => myPropertyIds.includes(x.property_id));
+            const filteredInvoices = isAgent ? (inv || []) : (inv || []).filter(x => myPropertyIds.includes(x.property_id));
+            const filteredReleases = isAgent ? (releasesData || []) : (releasesData || []).filter(x => myPropertyIds.includes(x.property_id));
+            const filteredDeposits = isAgent ? (depositsData || []) : (depositsData || []).filter(x => myPropertyIds.includes(x.property_id));
+
+            setPayments(filteredPayments);
+            setTenants(filteredTenants);
+            setInvoices(filteredInvoices);
             setReceipts(r || []);
             setProperties(props || []);
-            setAccountReleases(releasesData || []);
-            setTenantDeposits(depositsData || []);
+            setAccountReleases(filteredReleases);
+            setTenantDeposits(filteredDeposits);
         } catch (e) { console.error(e); }
         finally { setLoading(false); }
     };

@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 const formatKES = (n) => `KES ${(n || 0).toLocaleString()}`;
 
 export default function TenantDashboard() {
-  const { signOut, profile, user, demoRole } = useAuth();
+  const { profile, user } = useAuth();
   const navigate = useNavigate();
   const [tenant, setTenant] = useState(null);
   const [invoices, setInvoices] = useState([]);
@@ -45,28 +45,6 @@ export default function TenantDashboard() {
         }
       }
 
-      // Demo self-heal: stale cache? wipe and retry once
-      if (!tenantData && demoRole === "tenant") {
-        resetMockDb();
-        const { data: fresh } = await supabase
-          .from("tenants").select("*")
-          .eq("user_id", user.id).eq("status", "Active").maybeSingle();
-        tenantData = fresh;
-
-        // Nuclear exit: if STILL no tenant after self-heal, the demo session is
-        // completely broken — clear all state and send visitor back to /welcome
-        if (!fresh) {
-          try {
-            localStorage.removeItem("demo_role");
-            localStorage.removeItem("demo_user");
-            localStorage.removeItem("apartabase_mock_db");
-          } catch (e) {
-            console.warn("localStorage is not accessible", e);
-          }
-          navigate("/welcome", { replace: true });
-          return;
-        }
-      }
 
       if (tenantData && tenantData.status === "Active") {
         setTenant(tenantData);
@@ -93,40 +71,7 @@ export default function TenantDashboard() {
   if (loading) return (<><PageHeader title="Loading..." /><LoadingSpinner /></>);
 
   if (!tenant || tenant.status === "Inactive") {
-    // --- DEMO MODE: broken/stale session recovery screen ---
-    if (demoRole) {
-      return (
-        <div>
-          <PageHeader title="ApartaBase Demo" />
-          <div className="max-w-lg mx-auto px-4 py-10">
-            <div className="bg-muted/40 border border-border p-8 rounded-2xl shadow-sm text-center space-y-4">
-              <DoorOpen className="w-12 h-12 text-indigo-400 mx-auto" />
-              <h3 className="text-base font-bold text-foreground">Demo Session Reset</h3>
-              <p className="text-xs text-muted-foreground leading-relaxed max-w-xs mx-auto">
-                The demo session data needs to be refreshed. Return to the welcome screen to relaunch a clean demo.
-              </p>
-              <Button
-                onClick={() => {
-                  try {
-                    localStorage.removeItem("demo_role");
-                    localStorage.removeItem("demo_user");
-                    localStorage.removeItem("apartabase_mock_db");
-                  } catch (e) {
-                    console.warn("localStorage is not accessible", e);
-                  }
-                  window.location.href = "/welcome";
-                }}
-                className="w-full max-w-xs h-10 font-semibold text-xs rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white"
-              >
-                ← Return to Welcome
-              </Button>
-            </div>
-          </div>
-        </div>
-      );
-    }
-
-    // --- REAL USER: dormant/unlinked tenant screen ---
+    // Dormant/unlinked tenant screen
     const totalPaid = deposits.reduce((s, d) => s + d.amount_paid, 0);
     const totalRefunded = deposits.filter((d) => d.status === "Refunded").reduce((s, d) => s + d.amount_paid, 0);
     const totalApplied = deposits.filter((d) => d.status === "Applied").reduce((s, d) => s + d.amount_paid, 0);
@@ -251,9 +196,7 @@ export default function TenantDashboard() {
             <p className="text-[11px] text-muted-foreground">
               Need past invoices or receipts? Contact your agent or landlord.
             </p>
-            <Button onClick={signOut} variant="outline" className="w-full max-w-xs h-10 font-semibold text-xs rounded-xl">
-              Sign Out
-            </Button>
+           
           </div>
         </div>
       </div>
@@ -404,4 +347,4 @@ export default function TenantDashboard() {
     </div>
   );
 }
-
+

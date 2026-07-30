@@ -16,8 +16,8 @@ const DEFAULT_DB = {
     { id: "demo-tenant-id", email: "tenant@apartabase.app", full_name: "Demo Tenant", role: "tenant", phone: "+254 744 444444" },
   ],
   properties: [
-    { id: "prop-1", name: "Riverside Residences", location: "Westlands, Nairobi", address: "12 Rivers Road", total_units: 3, landlord_id: "demo-landlord-id", image_url: "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=400&q=80", created_date: "2024-01-01T08:00:00.000Z" },
-    { id: "prop-2", name: "Greengables Heights", location: "Kilimani, Nairobi", address: "5 Wood Avenue", total_units: 3, landlord_id: "demo-landlord-id", image_url: "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=400&q=80", created_date: "2024-02-01T08:00:00.000Z" }
+    { id: "prop-1", name: "Riverside Residences", location: "Westlands, Nairobi", address: "12 Rivers Road", total_units: 3, landlord_id: "demo-landlord-id", paybill_number: "247247", account_name: "Riverside", mpesa_type: "paybill", image_url: "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=400&q=80", created_date: "2024-01-01T08:00:00.000Z" },
+    { id: "prop-2", name: "Greengables Heights", location: "Kilimani, Nairobi", address: "5 Wood Avenue", total_units: 3, landlord_id: "demo-landlord-id", paybill_number: "512345", mpesa_type: "till", image_url: "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=400&q=80", created_date: "2024-02-01T08:00:00.000Z" }
   ],
   units: [
     { id: "unit-1", property_id: "prop-1", unit_number: "101", floor_number: 1, unit_type: "2 Bedroom", monthly_rent: 45000, status: "Occupied", tenant_id: "tenant-1", created_date: "2024-01-02T09:00:00.000Z" },

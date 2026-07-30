@@ -26,8 +26,8 @@ import {
 
 export default function TenantDetail() {
   const { id } = useParams();
-  const { profile, demoRole } = useAuth();
-  const isAgent = demoRole === "agent" || profile?.role === "agent";
+  const { profile } = useAuth();
+  const isAgent = profile?.role === "agent";
   const { toast } = useToast();
 
   const [tenant, setTenant] = useState(null);

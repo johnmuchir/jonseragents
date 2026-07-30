@@ -15,8 +15,8 @@ import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import { useToast } from "@/components/ui/use-toast";
 
 export default function Tenants() {
-  const { profile, demoRole } = useAuth();
-  const isAgent = demoRole === "agent" || profile?.role === "agent";
+  const { profile } = useAuth();
+  const isAgent = profile?.role === "agent";
 
   const [tenants, setTenants] = useState([]);
   const [properties, setProperties] = useState([]);
@@ -38,16 +38,22 @@ export default function Tenants() {
 
   const loadData = async () => {
     try {
+      const isAgent = profile?.role === "agent";
       const [t, p, u, d, payoutList] = await Promise.all([
         entities.Tenant.list("-created_date"),
-        entities.Property.list(),
+        isAgent ? entities.Property.list() : entities.Property.filter({ landlord_id: profile?.id }),
         entities.Unit.list(),
         entities.TenantDeposit.list(),
         entities.LandlordPayout.list(),
       ]);
-      setTenants(t);
+
+      const myPropertyIds = p.map(x => x.id);
+      const filteredTenants = isAgent ? t : t.filter(x => myPropertyIds.includes(x.property_id));
+      const filteredUnits = isAgent ? u : u.filter(x => myPropertyIds.includes(x.property_id));
+
+      setTenants(filteredTenants);
       setProperties(p);
-      setUnits(u);
+      setUnits(filteredUnits);
       setDeposits(d || []);
       setPayouts(payoutList || []);
     } catch (e) { console.error(e); }

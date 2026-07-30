@@ -15,7 +15,7 @@ import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import { useToast } from "@/components/ui/use-toast";
 
 export default function Properties() {
-  const { profile, demoRole } = useAuth();
+  const { profile } = useAuth();
   const [properties, setProperties] = useState([]);
   const [units, setUnits] = useState([]);
   const [landlords, setLandlords] = useState([]);
@@ -26,18 +26,23 @@ export default function Properties() {
   const [saving, setSaving] = useState(false);
   const { toast } = useToast();
 
-  const isAgent = demoRole === "agent" || profile?.role === "agent";
+  const isAgent = profile?.role === "agent";
 
   useEffect(() => { loadData(); }, []);
 
   const loadData = async () => {
     try {
+      const isAgent = profile?.role === "agent";
       const [props, uts] = await Promise.all([
-        entities.Property.list("-created_date"),
+        isAgent ? entities.Property.list("-created_date") : entities.Property.filter({ landlord_id: profile?.id }),
         entities.Unit.list(),
       ]);
+
+      const myPropertyIds = props.map(x => x.id);
+      const filteredUnits = isAgent ? uts : uts.filter(u => myPropertyIds.includes(u.property_id));
+
       setProperties(props);
-      setUnits(uts);
+      setUnits(filteredUnits);
 
       // Fetch landlord profiles so the agent can select one
       const { data: landlordData, error } = await supabase
@@ -119,7 +124,7 @@ export default function Properties() {
               const landlordName = landlord ? landlord.full_name : null;
               return (
                 <Link key={p.id} to={`/properties/${p.id}`}>
-                  <div className="bg-card rounded-xl border border-border p-4 shadow-sm hover:shadow-md transition-shadow active:scale-[0.99]">
+                  <div className="bg-card rounded-xl border border-border p-4 shadow-sm hover:shadow-md transition-shadow active:scale-[0.99] mt-2">
                     <div className="flex items-start gap-3">
                       {p.image_url ? (
                         <img
