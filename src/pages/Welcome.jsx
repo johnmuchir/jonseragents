@@ -147,13 +147,6 @@ export default function Welcome() {
               <p className="text-xs text-center text-slate-400 max-w-[200px]">
                 Ready to preview this dashboard with real interactive data?
               </p>
-              <Button
-                onClick={() => handleLaunchDemo(activeTab)}
-                className={`w-full py-5 rounded-xl font-bold text-xs bg-gradient-to-r ${rolesConfig[activeTab].color} hover:brightness-110 shadow-lg transition-all duration-200`}
-              >
-                <Play className="w-3.5 h-3.5 mr-2 fill-current" />
-                Launch {activeTab.charAt(0).toUpperCase() + activeTab.slice(1)} Demo
-              </Button>
             </div>
           </div>
         </section>

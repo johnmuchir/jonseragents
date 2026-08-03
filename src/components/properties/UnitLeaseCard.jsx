@@ -31,6 +31,16 @@ export default function UnitLeaseCard({ unit, leases, onLeaseUpdated, propertyNa
   const [beforeFile, setBeforeFile] = useState(null);
   const [savingCheckin, setSavingCheckin] = useState(false);
 
+  // Edit Lease state
+  const [showEditLease, setShowEditLease] = useState(false);
+  const [editRent, setEditRent] = useState("");
+  const [editDeposit, setEditDeposit] = useState("");
+  const [editStartDate, setEditStartDate] = useState("");
+  const [editEndDate, setEditEndDate] = useState("");
+  const [editLeaseFile, setEditLeaseFile] = useState(null);
+  const [editBeforeFile, setEditBeforeFile] = useState(null);
+  const [savingEdit, setSavingEdit] = useState(false);
+
   // Check-out state
   const [showCheckout, setShowCheckout] = useState(false);
   const [afterFile, setAfterFile] = useState(null);
@@ -327,6 +337,95 @@ export default function UnitLeaseCard({ unit, leases, onLeaseUpdated, propertyNa
       });
     } finally {
       setSavingCheckin(false);
+    }
+  };
+
+  const handleEditLeaseSubmit = async (e) => {
+    e.preventDefault();
+    if (!editRent || !editDeposit || !editStartDate) {
+      toast({ title: "Required fields cannot be empty", variant: "destructive" });
+      return;
+    }
+
+    setSavingEdit(true);
+    try {
+      const uploads = [];
+      let uploadedLeaseUrl = activeLease.lease_agreement_url;
+      let uploadedBeforeUrl = activeLease.inspection_before_url;
+
+      if (editLeaseFile) {
+        uploads.push(
+          integrations.Core.UploadFile({ file: editLeaseFile }).then(res => {
+            uploadedLeaseUrl = res?.url || null;
+          })
+        );
+      }
+      if (editBeforeFile) {
+        uploads.push(
+          integrations.Core.UploadFile({ file: editBeforeFile }).then(res => {
+            uploadedBeforeUrl = res?.url || null;
+          })
+        );
+      }
+
+      if (uploads.length > 0) {
+        await Promise.all(uploads);
+      }
+
+      const rentNum = parseInt(editRent);
+      const depNum = parseInt(editDeposit);
+
+      // 1. Update leases record
+      const { error: leaseError } = await supabase
+        .from("leases")
+        .update({
+          start_date: editStartDate,
+          end_date: editEndDate || null,
+          monthly_rent: rentNum,
+          deposit: depNum,
+          lease_agreement_url: uploadedLeaseUrl,
+          inspection_before_url: uploadedBeforeUrl,
+        })
+        .eq("id", activeLease.id);
+
+      if (leaseError) throw leaseError;
+
+      // 2. Update tenants record
+      const { error: tenantError } = await supabase
+        .from("tenants")
+        .update({
+          monthly_rent: rentNum,
+          lease_start: editStartDate,
+          lease_end: editEndDate || null,
+        })
+        .eq("id", activeLease.tenant_id);
+
+      if (tenantError) throw tenantError;
+
+      // 3. Update units record
+      const { error: unitError } = await supabase
+        .from("units")
+        .update({
+          monthly_rent: rentNum,
+        })
+        .eq("id", unit.id);
+
+      if (unitError) throw unitError;
+
+      toast({ title: "Lease updated successfully!" });
+      setShowEditLease(false);
+      setEditLeaseFile(null);
+      setEditBeforeFile(null);
+      onLeaseUpdated?.();
+    } catch (err) {
+      console.error("Edit lease failed:", err);
+      toast({
+        title: "Update failed",
+        description: err.message || "Failed to update lease parameters",
+        variant: "destructive",
+      });
+    } finally {
+      setSavingEdit(false);
     }
   };
 
@@ -633,7 +732,7 @@ export default function UnitLeaseCard({ unit, leases, onLeaseUpdated, propertyNa
           <div className="flex-1 min-w-0">
             <p className="font-semibold text-amber-900">Vacate Notice: {vacateNotice.status}</p>
             <p className="text-[11px] text-amber-700 mt-0.5">Move-out date: {vacateNotice.expected_vacate_date}</p>
-            {vacateNotice.reason && <p className="text-[10px] text-amber-600 mt-1 italic">"{vacateNotice.reason}"</p>}
+            {vacateNotice.reason && <p className="text-[10px] text-amber-600 mt-1 italic">&ldquo;{vacateNotice.reason}&rdquo;</p>}
             {isAgent && vacateNotice.status === "Pending" && (
               <Button onClick={handleApproveNotice} size="sm" className="h-6 text-[10px] mt-2 px-2.5 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-md">
                 Approve Notice
@@ -728,27 +827,128 @@ export default function UnitLeaseCard({ unit, leases, onLeaseUpdated, propertyNa
       )}
 
       {isAgent && (
-        <div className="flex gap-2">
+        <div className="space-y-1.5 mt-1">
           <Button
             variant="outline"
             size="sm"
-            className="flex-1 text-red-500 border-red-200 hover:bg-red-50 text-xs h-9 mt-1"
-            onClick={() => setShowCheckout(true)}
+            className="w-full text-primary border-primary/20 hover:bg-primary/5 text-xs h-9"
+            onClick={() => {
+              setEditRent(activeLease.monthly_rent || "");
+              setEditDeposit(activeLease.deposit || "");
+              setEditStartDate(activeLease.start_date || "");
+              setEditEndDate(activeLease.end_date || "");
+              setShowEditLease(true);
+            }}
           >
-            <LogOut className="w-3.5 h-3.5 mr-1" /> Check-out
+            <FileText className="w-3.5 h-3.5 mr-1" /> Edit Lease Details
           </Button>
-          {!activeEviction && (
+          <div className="flex gap-2">
             <Button
               variant="outline"
               size="sm"
-              className="flex-1 text-amber-600 border-amber-200 hover:bg-amber-50 text-xs h-9 mt-1"
-              onClick={() => setShowEvictionForm(true)}
+              className="flex-1 text-red-500 border-red-200 hover:bg-red-50 text-xs h-9"
+              onClick={() => setShowCheckout(true)}
             >
-              <AlertCircle className="w-3.5 h-3.5 mr-1" /> Evict Tenant
+              <LogOut className="w-3.5 h-3.5 mr-1" /> Check-out
             </Button>
-          )}
+            {!activeEviction && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="flex-1 text-amber-600 border-amber-200 hover:bg-amber-50 text-xs h-9"
+                onClick={() => setShowEvictionForm(true)}
+              >
+                <AlertCircle className="w-3.5 h-3.5 mr-1" /> Evict Tenant
+              </Button>
+            )}
+          </div>
         </div>
       )}
+
+      {/* Edit Lease Dialog */}
+      <Dialog open={showEditLease} onOpenChange={setShowEditLease}>
+        <DialogContent className="max-w-sm mx-auto">
+          <DialogHeader>
+            <DialogTitle>Edit Lease Details</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleEditLeaseSubmit} className="space-y-4 pt-2">
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label>Rent (KES/mo) *</Label>
+                <Input
+                  type="number"
+                  value={editRent}
+                  onChange={(e) => setEditRent(e.target.value)}
+                  required
+                />
+              </div>
+              <div>
+                <Label>Deposit (KES) *</Label>
+                <Input
+                  type="number"
+                  value={editDeposit}
+                  onChange={(e) => setEditDeposit(e.target.value)}
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label>Start Date *</Label>
+                <Input
+                  type="date"
+                  value={editStartDate}
+                  onChange={(e) => setEditStartDate(e.target.value)}
+                  required
+                />
+              </div>
+              <div>
+                <Label>End Date</Label>
+                <Input
+                  type="date"
+                  value={editEndDate}
+                  onChange={(e) => setEditEndDate(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div>
+              <Label>Lease Agreement Document</Label>
+              {activeLease?.lease_agreement_url && (
+                <p className="text-[10px] text-emerald-600 mb-1">Current file exists. Upload below to overwrite.</p>
+              )}
+              <Input
+                type="file"
+                accept=".pdf,.png,.jpg,.jpeg"
+                onChange={(e) => setEditLeaseFile(e.target.files?.[0])}
+              />
+            </div>
+
+            <div>
+              <Label>Inspection Report (Before Check-in)</Label>
+              {activeLease?.inspection_before_url && (
+                <p className="text-[10px] text-emerald-600 mb-1">Current file exists. Upload below to overwrite.</p>
+              )}
+              <Input
+                type="file"
+                accept=".pdf,.png,.jpg,.jpeg"
+                onChange={(e) => setEditBeforeFile(e.target.files?.[0])}
+              />
+            </div>
+
+            <Button type="submit" className="w-full h-11" disabled={savingEdit}>
+              {savingEdit ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Saving Changes
+                </>
+              ) : (
+                "Save Changes"
+              )}
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       {/* Checkout Dialog */}
       <Dialog open={showCheckout} onOpenChange={setShowCheckout}>

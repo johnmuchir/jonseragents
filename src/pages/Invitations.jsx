@@ -124,8 +124,10 @@ export default function Invitations() {
       <PageHeader
         title="Invitations"
         subtitle="Manage and send private registration links"
-        action={
-          <div className="flex gap-2">
+      />
+      <div className="max-w-lg mx-auto px-4 py-4 space-y-4">
+        <div>
+          <div className="flex justify-between">
             <Button size="sm" variant="outline" onClick={() => setShowQrModal(true)} className="h-8 text-xs">
               <QrCode className="w-4 h-4 mr-1" /> Tenant QR Onboarding
             </Button>
@@ -133,9 +135,7 @@ export default function Invitations() {
               <Plus className="w-4 h-4 mr-1" /> Invite User
             </Button>
           </div>
-        }
-      />
-      <div className="max-w-lg mx-auto px-4 py-4 space-y-4">
+        </div>
         {invitations.length === 0 ? (
           <EmptyState
             icon={Mail}
