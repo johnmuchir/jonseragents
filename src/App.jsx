@@ -11,6 +11,7 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import Welcome from "@/pages/Welcome";
 import Login from "@/pages/Login";
 import AcceptInvite from "@/pages/AcceptInvite";
+import TenantSignup from "@/pages/TenantSignup";
 import ResetPassword from "@/pages/ResetPassword";
 import PublicUnit from "@/pages/PublicUnit";
 import PageNotFound from "@/lib/PageNotFound";
@@ -78,6 +79,8 @@ export default function App() {
       <Route path="/welcome"         element={<Welcome />} />
       <Route path="/login"           element={<Login />} />
       <Route path="/accept-invite"   element={<AcceptInvite />} />
+      <Route path="/tenant-signup"   element={<TenantSignup />} />
+      <Route path="/demo/tenant-signup" element={<TenantSignup />} />
       <Route path="/reset-password"  element={<ResetPassword />} />
       <Route path="/public/unit/:id" element={<PublicUnit />} />
 

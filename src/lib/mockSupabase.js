@@ -149,16 +149,38 @@ class DemoQueryBuilder {
 
 // ---------------------------------------------------------------------------
 // Mock auth — returns demo profile derived from the URL role segment
-// ---------------------------------------------------------------------------
 const getDemoRoleFromPath = () => {
   if (typeof window === 'undefined') return 'tenant';
   const match = window.location.pathname.match(/^\/demo\/([^/]+)/);
   return match?.[1] || 'tenant';
 };
 
+let activeDemoUser = null;
+const authListeners = [];
+
+const notifyListeners = (event, session) => {
+  authListeners.forEach(cb => {
+    try {
+      cb(event, session);
+    } catch (e) {
+      console.error("Error in auth listener:", e);
+    }
+  });
+};
+
 export const mockAuth = {
   async getSession() {
     if (!isDemoMode()) return { data: { session: null }, error: null };
+    if (activeDemoUser) {
+      return {
+        data: {
+          session: {
+            user: activeDemoUser
+          }
+        },
+        error: null
+      };
+    }
     const role = getDemoRoleFromPath();
     const profile = mockDb.getTable('profiles').find(p => p.role === role) || {
       id: `demo-${role}-id`,
@@ -182,11 +204,66 @@ export const mockAuth = {
   },
 
   async signInWithPassword() { return { data: { user: null }, error: new Error('Use real login at /login') }; },
-  async signUp()             { return { data: { user: null }, error: new Error('Use real invite flow') }; },
-  async signOut()            { return { error: null }; },
+  
+  async signUp({ email, password, options }) {
+    const role = options?.data?.role || 'tenant';
+    const fullName = options?.data?.full_name || '';
+    const phone = options?.data?.phone || '';
+    const userId = `demo-user-${Math.random().toString(36).substring(2, 7)}`;
+    
+    const newProfile = {
+      id: userId,
+      email,
+      full_name: fullName,
+      role,
+      phone,
+    };
+    mockDb.create('profiles', newProfile);
+    
+    const mockUser = {
+      id: userId,
+      email,
+      user_metadata: {
+        full_name: fullName,
+        role,
+        phone,
+      }
+    };
+    
+    activeDemoUser = mockUser;
+    
+    const session = { user: mockUser };
+    notifyListeners('SIGNED_IN', session);
+    
+    return { data: { user: mockUser, session }, error: null };
+  },
+
+  async signOut() {
+    activeDemoUser = null;
+    notifyListeners('SIGNED_OUT', null);
+    return { error: null };
+  },
+
   async resetPasswordForEmail() { return { error: null }; },
   async updateUser()         { return { data: { user: {} }, error: null }; },
-  onAuthStateChange()        { return { data: { subscription: { unsubscribe: () => {} } } }; },
+
+  onAuthStateChange(callback) {
+    authListeners.push(callback);
+    // Initial call to let context pick up current session
+    this.getSession().then(({ data: { session } }) => {
+      if (session) callback('SIGNED_IN', session);
+    });
+    return {
+      data: {
+        subscription: {
+          unsubscribe: () => {
+            const idx = authListeners.indexOf(callback);
+            if (idx !== -1) authListeners.splice(idx, 1);
+          }
+        }
+      }
+    };
+  },
 };
 
 // ---------------------------------------------------------------------------
