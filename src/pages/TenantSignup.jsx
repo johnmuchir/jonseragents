@@ -20,6 +20,7 @@ export default function TenantSignup() {
   
   // Steps: 1 = Signup, 2 = Select Unit, 3 = Success
   const [step, setStep] = useState(1);
+  const [isSignIn, setIsSignIn] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
   const [loading, setLoading] = useState(false);
 
@@ -153,6 +154,36 @@ export default function TenantSignup() {
       toast({
         title: "Registration failed",
         description: err.message,
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Step 1: Sign in user
+  const handleSignIn = async (e) => {
+    e.preventDefault();
+    if (!email || !password) return;
+    setLoading(true);
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: email.trim().toLowerCase(),
+        password: password,
+      });
+      if (error) throw error;
+
+      toast({ title: "Signed in successfully!" });
+      // Once signed in, useEffect will detect the user and call refetchProfile.
+      // We also fetch properties and transition to step 2.
+      setTimeout(() => {
+        setStep(2);
+        loadProperties();
+      }, 500);
+    } catch (err) {
+      toast({
+        title: "Sign in failed",
+        description: err.message || "Invalid email or password.",
         variant: "destructive",
       });
     } finally {
@@ -297,95 +328,161 @@ export default function TenantSignup() {
           <div className="absolute -top-24 -left-24 w-48 h-48 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
           <div className="absolute -bottom-24 -right-24 w-48 h-48 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
 
-          {/* STEP 1: Registration Form */}
+          {/* STEP 1: Registration or Sign In Form */}
           {step === 1 && (
-            <form onSubmit={handleSignUp} className="space-y-4 relative z-10">
-              <div className="space-y-1.5">
-                <Label htmlFor="fullname" className="text-slate-300 text-xs">Full Name</Label>
-                <div className="relative">
-                  <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-                  <Input
-                    id="fullname"
-                    placeholder="e.g. John Kamau"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    required
-                    className="bg-slate-950/60 border-slate-800 focus:border-indigo-500 pl-9 text-slate-100 text-sm h-11"
-                  />
-                </div>
-              </div>
+            <div className="space-y-4 relative z-10">
+              {isSignIn ? (
+                <form onSubmit={handleSignIn} className="space-y-4">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="email" className="text-slate-300 text-xs">Email Address</Label>
+                    <div className="relative">
+                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                      <Input
+                        id="email"
+                        type="email"
+                        placeholder="e.g. john@gmail.com"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        required
+                        className="bg-slate-950/60 border-slate-800 focus:border-indigo-500 pl-9 text-slate-100 text-sm h-11"
+                      />
+                    </div>
+                  </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="phone" className="text-slate-300 text-xs">Phone (M-Pesa)</Label>
-                <div className="relative">
-                  <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-                  <Input
-                    id="phone"
-                    placeholder="e.g. 0712345678"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    required
-                    className="bg-slate-950/60 border-slate-800 focus:border-indigo-500 pl-9 text-slate-100 text-sm h-11"
-                  />
-                </div>
-              </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="pass" className="text-slate-300 text-xs">Password</Label>
+                    <div className="relative">
+                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                      <Input
+                        id="pass"
+                        type="password"
+                        placeholder="Enter your password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        required
+                        className="bg-slate-950/60 border-slate-800 focus:border-indigo-500 pl-9 text-slate-100 text-sm h-11"
+                      />
+                    </div>
+                  </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="email" className="text-slate-300 text-xs">Email Address</Label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-                  <Input
-                    id="email"
-                    type="email"
-                    placeholder="e.g. john@gmail.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                    className="bg-slate-950/60 border-slate-800 focus:border-indigo-500 pl-9 text-slate-100 text-sm h-11"
-                  />
-                </div>
-              </div>
+                  <Button
+                    type="submit"
+                    disabled={loading}
+                    className="w-full h-11 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-semibold text-xs tracking-wider uppercase rounded-xl transition-all duration-200 mt-2"
+                  >
+                    {loading ? "Signing In..." : "Sign In & Continue"}
+                  </Button>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="pass" className="text-slate-300 text-xs">Password</Label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-                  <Input
-                    id="pass"
-                    type="password"
-                    placeholder="Min. 8 characters"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                    className="bg-slate-950/60 border-slate-800 focus:border-indigo-500 pl-9 text-slate-100 text-sm h-11"
-                  />
-                </div>
-              </div>
+                  <div className="text-center pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setIsSignIn(false)}
+                      className="text-xs text-indigo-400 hover:underline font-semibold"
+                    >
+                      Need to create an account? Sign up here
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <form onSubmit={handleSignUp} className="space-y-4">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="fullname" className="text-slate-300 text-xs">Full Name</Label>
+                    <div className="relative">
+                      <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                      <Input
+                        id="fullname"
+                        placeholder="e.g. John Kamau"
+                        value={fullName}
+                        onChange={(e) => setFullName(e.target.value)}
+                        required
+                        className="bg-slate-950/60 border-slate-800 focus:border-indigo-500 pl-9 text-slate-100 text-sm h-11"
+                      />
+                    </div>
+                  </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="confirm" className="text-slate-300 text-xs">Confirm Password</Label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-                  <Input
-                    id="confirm"
-                    type="password"
-                    placeholder="Re-enter password"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    required
-                    className="bg-slate-950/60 border-slate-800 focus:border-indigo-500 pl-9 text-slate-100 text-sm h-11"
-                  />
-                </div>
-              </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="phone" className="text-slate-300 text-xs">Phone (M-Pesa)</Label>
+                    <div className="relative">
+                      <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                      <Input
+                        id="phone"
+                        placeholder="e.g. 0712345678"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        required
+                        className="bg-slate-950/60 border-slate-800 focus:border-indigo-500 pl-9 text-slate-100 text-sm h-11"
+                      />
+                    </div>
+                  </div>
 
-              <Button
-                type="submit"
-                disabled={loading}
-                className="w-full h-11 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-semibold text-xs tracking-wider uppercase rounded-xl transition-all duration-200 mt-2"
-              >
-                {loading ? "Creating Account..." : "Create Account & Continue"}
-              </Button>
-            </form>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="email" className="text-slate-300 text-xs">Email Address</Label>
+                    <div className="relative">
+                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                      <Input
+                        id="email"
+                        type="email"
+                        placeholder="e.g. john@gmail.com"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        required
+                        className="bg-slate-950/60 border-slate-800 focus:border-indigo-500 pl-9 text-slate-100 text-sm h-11"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label htmlFor="pass" className="text-slate-300 text-xs">Password</Label>
+                    <div className="relative">
+                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                      <Input
+                        id="pass"
+                        type="password"
+                        placeholder="Min. 8 characters"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        required
+                        className="bg-slate-950/60 border-slate-800 focus:border-indigo-500 pl-9 text-slate-100 text-sm h-11"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label htmlFor="confirm" className="text-slate-300 text-xs">Confirm Password</Label>
+                    <div className="relative">
+                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                      <Input
+                        id="confirm"
+                        type="password"
+                        placeholder="Re-enter password"
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        required
+                        className="bg-slate-950/60 border-slate-800 focus:border-indigo-500 pl-9 text-slate-100 text-sm h-11"
+                      />
+                    </div>
+                  </div>
+
+                  <Button
+                    type="submit"
+                    disabled={loading}
+                    className="w-full h-11 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-semibold text-xs tracking-wider uppercase rounded-xl transition-all duration-200 mt-2"
+                  >
+                    {loading ? "Creating Account..." : "Create Account & Continue"}
+                  </Button>
+
+                  <div className="text-center pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setIsSignIn(true)}
+                      className="text-xs text-indigo-400 hover:underline font-semibold"
+                    >
+                      Already have an account? Sign in here
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
           )}
 
           {/* STEP 2: Property & Unit Selection */}
