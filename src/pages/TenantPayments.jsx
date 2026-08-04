@@ -17,7 +17,7 @@ import confetti from "canvas-confetti";
 const formatKES = (n) => `KES ${(n || 0).toLocaleString()}`;
 
 export default function TenantPayments() {
-  const { user } = useAuth();
+  const { user, activeTenant } = useAuth();
   const { toast } = useToast();
 
   const [tenant, setTenant] = useState(null);
@@ -64,56 +64,52 @@ export default function TenantPayments() {
 
   useEffect(() => {
     loadTenantData();
-  }, [user]);
+  }, [user, activeTenant]);
 
   const loadTenantData = async () => {
     if (!user) return;
+    if (!activeTenant) {
+      setTenant(null);
+      setProperty(null);
+      setInvoices([]);
+      setPayments([]);
+      setReceipts([]);
+      return;
+    }
     try {
-      // 1. Get active tenant association
-      const { data: tenantData, error: tenantErr } = await supabase
-        .from("tenants")
-        .select("*")
-        .eq("user_id", user.id)
-        .eq("status", "Active")
-        .maybeSingle();
-
-      if (tenantErr) throw tenantErr;
-
-      if (tenantData) {
-        setTenant(tenantData);
-        if (tenantData.phone) {
-          setPhoneForStk(tenantData.phone);
-        }
-
-        // 2. Fetch linked property accounts
-        const { data: propData } = await supabase
-          .from("properties")
-          .select("*")
-          .eq("id", tenantData.property_id)
-          .maybeSingle();
-        setProperty(propData);
-
-        // 3. Fetch invoices, payments & receipts in parallel
-        const [invRes, payRes, rctRes] = await Promise.all([
-          supabase
-            .from("invoices")
-            .select("*")
-            .eq("tenant_id", tenantData.id)
-            .order("created_date", { ascending: false }),
-          supabase
-            .from("payments")
-            .select("*")
-            .eq("tenant_id", tenantData.id)
-            .order("payment_date", { ascending: false }),
-          supabase
-            .from("receipts")
-            .select("*")
-        ]);
-
-        setInvoices(invRes.data || []);
-        setPayments(payRes.data || []);
-        setReceipts(rctRes.data || []);
+      setTenant(activeTenant);
+      if (activeTenant.phone) {
+        setPhoneForStk(activeTenant.phone);
       }
+
+      // 2. Fetch linked property accounts
+      const { data: propData } = await supabase
+        .from("properties")
+        .select("*")
+        .eq("id", activeTenant.property_id)
+        .maybeSingle();
+      setProperty(propData);
+
+      // 3. Fetch invoices, payments & receipts in parallel
+      const [invRes, payRes, rctRes] = await Promise.all([
+        supabase
+          .from("invoices")
+          .select("*")
+          .eq("tenant_id", activeTenant.id)
+          .order("created_date", { ascending: false }),
+        supabase
+          .from("payments")
+          .select("*")
+          .eq("tenant_id", activeTenant.id)
+          .order("payment_date", { ascending: false }),
+        supabase
+          .from("receipts")
+          .select("*")
+      ]);
+
+      setInvoices(invRes.data || []);
+      setPayments(payRes.data || []);
+      setReceipts(rctRes.data || []);
     } catch (e) {
       console.error("Error loading tenant billing info:", e);
     } finally {

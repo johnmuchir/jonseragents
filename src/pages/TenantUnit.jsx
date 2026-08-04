@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/components/ui/use-toast";
 
 export default function TenantUnit() {
-  const { user } = useAuth();
+  const { user, activeTenant } = useAuth();
   const [tenant, setTenant] = useState(null);
   const [lease, setLease] = useState(null);
   const [deposits, setDeposits] = useState([]);
@@ -24,62 +24,63 @@ export default function TenantUnit() {
 
   useEffect(() => {
     const loadTenantLease = async () => {
-      // Keep spinner running until auth resolves
       if (!user) return;
+      if (!activeTenant) {
+        setTenant(null);
+        setLease(null);
+        setDeposits([]);
+        setVacateNotice(null);
+        setActiveEviction(null);
+        setLoading(false);
+        return;
+      }
+
+      setLoading(true);
       try {
-        // 1. Fetch active tenant linked to user
-        let { data: tenantData, error: tenantErr } = await supabase
-          .from("tenants")
+        setTenant(activeTenant);
+
+        // 2. Fetch active lease linked to this tenant
+        const { data: leaseData, error: leaseErr } = await supabase
+          .from("leases")
           .select("*")
-          .eq("user_id", user.id)
+          .eq("tenant_id", activeTenant.id)
           .eq("status", "Active")
           .maybeSingle();
 
-        if (tenantErr) throw tenantErr;
+        if (leaseErr) throw leaseErr;
+        setLease(leaseData);
 
+        // 3. Fetch deposits linked to this tenant
+        const { data: depositsData } = await supabase
+          .from("tenant_deposits")
+          .select("*")
+          .eq("tenant_id", activeTenant.id);
+        setDeposits(depositsData || []);
 
-        if (tenantData) {
-          setTenant(tenantData);
-          
-          // 2. Fetch active lease linked to this tenant
-          const { data: leaseData, error: leaseErr } = await supabase
-            .from("leases")
-            .select("*")
-            .eq("tenant_id", tenantData.id)
-            .eq("status", "Active")
-            .maybeSingle();
+        // 4. Fetch active vacate notice
+        const { data: notices } = await supabase
+          .from("vacate_notices")
+          .select("*")
+          .eq("tenant_id", activeTenant.id)
+          .in("status", ["Pending", "Approved"])
+          .order("created_date", { ascending: false });
+        if (notices && notices.length > 0) {
+          setVacateNotice(notices[0]);
+        } else {
+          setVacateNotice(null);
+        }
 
-          if (leaseErr) throw leaseErr;
-          setLease(leaseData);
-
-          // 3. Fetch deposits linked to this tenant
-          const { data: depositsData } = await supabase
-            .from("tenant_deposits")
-            .select("*")
-            .eq("tenant_id", tenantData.id);
-          setDeposits(depositsData || []);
-
-          // 4. Fetch active vacate notice
-          const { data: notices } = await supabase
-            .from("vacate_notices")
-            .select("*")
-            .eq("tenant_id", tenantData.id)
-            .in("status", ["Pending", "Approved"])
-            .order("created_date", { ascending: false });
-          if (notices && notices.length > 0) {
-            setVacateNotice(notices[0]);
-          }
-
-          // 5. Fetch active eviction notice
-          const { data: evs } = await supabase
-            .from("evictions")
-            .select("*")
-            .eq("tenant_id", tenantData.id)
-            .eq("status", "Issued")
-            .order("created_date", { ascending: false });
-          if (evs && evs.length > 0) {
-            setActiveEviction(evs[0]);
-          }
+        // 5. Fetch active eviction notice
+        const { data: evs } = await supabase
+          .from("evictions")
+          .select("*")
+          .eq("tenant_id", activeTenant.id)
+          .eq("status", "Issued")
+          .order("created_date", { ascending: false });
+        if (evs && evs.length > 0) {
+          setActiveEviction(evs[0]);
+        } else {
+          setActiveEviction(null);
         }
       } catch (e) {
         console.error("Error loading tenant details:", e);
@@ -88,7 +89,7 @@ export default function TenantUnit() {
       }
     };
     loadTenantLease();
-  }, [user]);
+  }, [user, activeTenant]);
 
   const handleNoticeSubmit = async (e) => {
     e.preventDefault();
@@ -370,7 +371,7 @@ export default function TenantUnit() {
                   <div className="text-xs">
                     <span className="text-muted-foreground block mb-1">Reason</span>
                     <p className="p-2.5 bg-muted/40 rounded-lg text-foreground border border-border/30 italic">
-                      "{vacateNotice.reason}"
+                      &ldquo;{vacateNotice.reason}&rdquo;
                     </p>
                   </div>
                 )}

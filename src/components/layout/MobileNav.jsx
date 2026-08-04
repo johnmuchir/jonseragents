@@ -24,7 +24,7 @@ const tenantNav = [
 
 export default function MobileNav() {
   const location = useLocation();
-  const { profile, user } = useAuth();
+  const { profile, user, activeTenant, activeTenants } = useAuth();
   
   const isTenant = profile?.role === "tenant";
   const navItems = isTenant ? tenantNav : landlordNav;
@@ -35,10 +35,16 @@ export default function MobileNav() {
   useEffect(() => {
     if (!isTenant) {
       loadPendingNotices();
-    } else if (user) {
-      checkTenantStatus();
+    } else {
+      if (activeTenants && activeTenants.length > 0) {
+        setIsInactiveTenant(false);
+      } else if (activeTenant && activeTenant.status === "Inactive") {
+        setIsInactiveTenant(true);
+      } else {
+        setIsInactiveTenant(false);
+      }
     }
-  }, [isTenant, user, location.pathname]);
+  }, [isTenant, user, activeTenant, activeTenants, location.pathname]);
 
   const loadPendingNotices = async () => {
     try {
@@ -51,45 +57,6 @@ export default function MobileNav() {
       }
     } catch (e) {
       console.error("Error loading pending notices count in nav:", e);
-    }
-  };
-
-  const checkTenantStatus = async () => {
-    try {
-      let { data: tenantData } = await supabase
-        .from("tenants")
-        .select("status")
-        .eq("user_id", user.id)
-        .eq("status", "Active")
-        .maybeSingle();
-
-      if (!tenantData) {
-        const { data: activeByEmail } = await supabase
-          .from("tenants")
-          .select("status")
-          .eq("email", user.email)
-          .eq("status", "Active")
-          .limit(1);
-
-        if (activeByEmail && activeByEmail.length > 0) {
-          setIsInactiveTenant(false);
-        } else {
-          const { data: anyProfile } = await supabase
-            .from("tenants")
-            .select("status")
-            .eq("email", user.email)
-            .order("created_date", { ascending: false })
-            .limit(1);
-
-          if (anyProfile && anyProfile.length > 0 && anyProfile[0].status === "Inactive") {
-            setIsInactiveTenant(true);
-          }
-        }
-      } else {
-        setIsInactiveTenant(false);
-      }
-    } catch (e) {
-      console.error("Error checking tenant status in nav:", e);
     }
   };
 

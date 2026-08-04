@@ -19,7 +19,7 @@ import EmptyState from "@/components/shared/EmptyState";
 import StatCard from "@/components/shared/StatCard";
 import { useToast } from "@/components/ui/use-toast";
 
-const unitTypes = ["Bedsitter", "1 Bedroom", "2 Bedroom", "3 Bedroom", "Studio", "Shop/Commercial"];
+const unitTypes = ["Bedsitter", "Single room", "Double room", "1 Bedroom", "2 Bedroom", "3 Bedroom", "Studio", "Shop/Commercial"];
 
 export default function PropertyDetail() {
   const { id } = useParams();

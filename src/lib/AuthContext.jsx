@@ -7,6 +7,8 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
   const [isLoadingAuth, setIsLoadingAuth] = useState(true);
+  const [activeTenant, setActiveTenantState] = useState(null);
+  const [activeTenants, setActiveTenants] = useState([]);
 
   const fetchProfile = useCallback(async (userId) => {
     if (!userId) return null;
@@ -24,6 +26,55 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
+  const loadTenantProfiles = useCallback(async (userId, userEmail) => {
+    if (!userId) {
+      setActiveTenants([]);
+      setActiveTenantState(null);
+      return;
+    }
+    try {
+      const { data, error } = await supabase
+        .from('tenants')
+        .select('*')
+        .or(`user_id.eq.${userId},email.eq.${userEmail}`)
+        .eq('status', 'Active')
+        .order('created_date', { ascending: false });
+
+      if (error) throw error;
+
+      setActiveTenants(data || []);
+      if (data && data.length > 0) {
+        const savedId = localStorage.getItem('selected_tenant_id');
+        const matched = data.find(t => t.id === savedId) || data[0];
+        setActiveTenantState(matched);
+      } else {
+        // Fallback: check if there are inactive tenant records to support move-out view
+        const { data: inactiveData } = await supabase
+          .from('tenants')
+          .select('*')
+          .or(`user_id.eq.${userId},email.eq.${userEmail}`)
+          .order('created_date', { ascending: false })
+          .limit(1);
+
+        if (inactiveData && inactiveData.length > 0) {
+          setActiveTenantState(inactiveData[0]);
+        } else {
+          setActiveTenantState(null);
+        }
+      }
+    } catch (err) {
+      console.error('Error loading active tenants:', err);
+    }
+  }, []);
+
+  const switchTenant = useCallback((tenantId) => {
+    const matched = activeTenants.find(t => t.id === tenantId);
+    if (matched) {
+      localStorage.setItem('selected_tenant_id', tenantId);
+      setActiveTenantState(matched);
+    }
+  }, [activeTenants]);
+
   const initAuth = useCallback(async () => {
     setIsLoadingAuth(true);
     try {
@@ -32,14 +83,17 @@ export function AuthProvider({ children }) {
         const p = await fetchProfile(session.user.id);
         setUser(session.user);
         setProfile(p);
+        await loadTenantProfiles(session.user.id, session.user.email);
       } else {
         setUser(null);
         setProfile(null);
+        setActiveTenants([]);
+        setActiveTenantState(null);
       }
     } finally {
       setIsLoadingAuth(false);
     }
-  }, [fetchProfile]);
+  }, [fetchProfile, loadTenantProfiles]);
 
   useEffect(() => {
     initAuth();
@@ -50,21 +104,28 @@ export function AuthProvider({ children }) {
           const p = await fetchProfile(session.user.id);
           setUser(session.user);
           setProfile(p);
+          await loadTenantProfiles(session.user.id, session.user.email);
         }
       } else if (event === 'SIGNED_OUT') {
         setUser(null);
         setProfile(null);
+        setActiveTenants([]);
+        setActiveTenantState(null);
+        localStorage.removeItem('selected_tenant_id');
       }
       setIsLoadingAuth(false);
     });
 
     return () => subscription.unsubscribe();
-  }, [initAuth, fetchProfile]);
+  }, [initAuth, fetchProfile, loadTenantProfiles]);
 
   const signOut = useCallback(async () => {
     await supabase.auth.signOut();
     setUser(null);
     setProfile(null);
+    setActiveTenants([]);
+    setActiveTenantState(null);
+    localStorage.removeItem('selected_tenant_id');
   }, []);
 
   const resetPassword = async (email) => {
@@ -83,9 +144,18 @@ export function AuthProvider({ children }) {
         profile,
         isAuthenticated,
         isLoadingAuth,
+        activeTenant,
+        activeTenants,
+        switchTenant,
         signOut,
         resetPassword,
-        refetchProfile: () => fetchProfile(user?.id).then(setProfile),
+        refetchProfile: async () => {
+          if (user) {
+            const p = await fetchProfile(user.id);
+            setProfile(p);
+            await loadTenantProfiles(user.id, user.email);
+          }
+        },
       }}
     >
       {children}

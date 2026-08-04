@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 const formatKES = (n) => `KES ${(n || 0).toLocaleString()}`;
 
 export default function TenantDashboard() {
-  const { profile, user } = useAuth();
+  const { profile, user, activeTenant } = useAuth();
   const navigate = useNavigate();
   const [tenant, setTenant] = useState(null);
   const [invoices, setInvoices] = useState([]);
@@ -20,53 +20,40 @@ export default function TenantDashboard() {
   const [deposits, setDeposits] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => { loadData(); }, [user]);
-
-  const loadData = async () => {
-    // Keep spinner running until auth resolves — don't flip to dormant prematurely
-    if (!user) return;
-    try {
-      let { data: tenantData } = await supabase
-        .from("tenants").select("*")
-        .eq("user_id", user.id).eq("status", "Active").maybeSingle();
-
-      if (!tenantData) {
-        // Prioritize active profiles matching user email first
-        const { data: activeByEmail } = await supabase
-          .from("tenants").select("*").eq("email", user.email).eq("status", "Active").limit(1);
-        
-        if (activeByEmail && activeByEmail.length > 0) {
-          tenantData = activeByEmail[0];
+  useEffect(() => {
+    const loadTenantDetails = async () => {
+      if (!user) return;
+      setLoading(true);
+      try {
+        if (activeTenant) {
+          setTenant(activeTenant);
+          if (activeTenant.status === "Active") {
+            const [invRes, payRes] = await Promise.all([
+              supabase.from("invoices").select("*").eq("tenant_id", activeTenant.id).order("created_date", { ascending: false }),
+              supabase.from("payments").select("*").eq("tenant_id", activeTenant.id).order("payment_date", { ascending: false }),
+            ]);
+            setInvoices(invRes.data || []);
+            setPayments(payRes.data || []);
+          } else {
+            // Fetch deposit settlement for the dormant/inactive tenant
+            const { data: depData } = await supabase
+              .from("tenant_deposits")
+              .select("*")
+              .eq("tenant_id", activeTenant.id)
+              .order("created_date", { ascending: true });
+            setDeposits(depData || []);
+          }
         } else {
-          // If no active, search for latest matching profile (could be inactive/vacated)
-          const { data: anyByEmail } = await supabase
-            .from("tenants").select("*").eq("email", user.email).order("created_date", { ascending: false }).limit(1);
-          tenantData = anyByEmail?.[0] ?? null;
+          setTenant(null);
         }
+      } catch (err) {
+        console.error("Error loading tenant dashboard data:", err);
+      } finally {
+        setLoading(false);
       }
-
-
-      if (tenantData && tenantData.status === "Active") {
-        setTenant(tenantData);
-        const [invRes, payRes] = await Promise.all([
-          supabase.from("invoices").select("*").eq("tenant_id", tenantData.id).order("created_date", { ascending: false }),
-          supabase.from("payments").select("*").eq("tenant_id", tenantData.id).order("payment_date", { ascending: false }),
-        ]);
-        setInvoices(invRes.data || []);
-        setPayments(payRes.data || []);
-      } else if (tenantData) {
-        setTenant(tenantData); // Still save it to display move-out summary in dormant state screen
-        // Fetch deposit settlement for the dormant/inactive tenant
-        const { data: depData } = await supabase
-          .from("tenant_deposits")
-          .select("*")
-          .eq("tenant_id", tenantData.id)
-          .order("created_date", { ascending: true });
-        setDeposits(depData || []);
-      }
-    } catch (e) { console.error(e); }
-    finally { setLoading(false); }
-  };
+    };
+    loadTenantDetails();
+  }, [user, activeTenant]);
 
   if (loading) return (<><PageHeader title="Loading..." /><LoadingSpinner /></>);
 
@@ -93,7 +80,7 @@ export default function TenantDashboard() {
                 </p>
               ) : (
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  Your account isn't linked to an active unit. Contact your property manager to check you in.
+                  Your account isn&apos;t linked to an active unit. Contact your property manager to check you in.
                 </p>
               )}
             </div>

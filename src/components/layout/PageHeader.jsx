@@ -13,7 +13,7 @@ import {
 
 export default function PageHeader({ title, subtitle, backPath, action }) {
   const navigate = useNavigate();
-  const { isAuthenticated, profile, signOut } = useAuth();
+  const { isAuthenticated, profile, signOut, activeTenant, activeTenants, switchTenant } = useAuth();
 
   const initials = profile?.full_name
     ? profile.full_name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase()
@@ -32,10 +32,39 @@ export default function PageHeader({ title, subtitle, backPath, action }) {
                 <ArrowLeft className="w-5 h-5" />
               </button>
             )}
-            <div className="min-w-0">
-              <h1 className="text-base font-bold tracking-tight truncate">{title}</h1>
-              {subtitle && (
-                <p className="text-[10px] text-primary-foreground/70 truncate">{subtitle}</p>
+            <div className="min-w-0 flex items-center gap-2">
+              <div className="min-w-0">
+                <h1 className="text-base font-bold tracking-tight truncate">{title}</h1>
+                {subtitle && (
+                  <p className="text-[10px] text-primary-foreground/70 truncate">{subtitle}</p>
+                )}
+              </div>
+
+              {profile?.role === "tenant" && activeTenants && activeTenants.length > 1 && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button className="flex items-center gap-1 text-[10px] font-bold bg-white/20 hover:bg-white/30 text-white px-2 py-0.5 rounded-full border border-white/10 transition-colors focus:outline-none shrink-0 ml-1">
+                      <span>Unit: {activeTenant?.unit_number || "Select"}</span>
+                      <ChevronDown className="w-2.5 h-2.5 text-white/80 shrink-0" />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" className="w-56 bg-slate-900 border border-slate-800 text-slate-100">
+                    <DropdownMenuLabel className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Switch Active Unit</DropdownMenuLabel>
+                    <DropdownMenuSeparator className="bg-slate-800" />
+                    {activeTenants.map((t) => (
+                      <DropdownMenuItem
+                        key={t.id}
+                        onClick={() => switchTenant(t.id)}
+                        className={`text-xs cursor-pointer flex justify-between items-center py-2 px-2.5 text-slate-200 focus:bg-indigo-600 focus:text-white rounded-lg transition-colors ${
+                          t.id === activeTenant?.id ? "font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30" : ""
+                        }`}
+                      >
+                        <span>{t.property_name} - Unit {t.unit_number}</span>
+                        <span className="text-[10px] text-slate-400 italic">({t.monthly_rent ? `KES ${t.monthly_rent}/mo` : "No rent"})</span>
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
               )}
             </div>
           </div>

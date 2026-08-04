@@ -43,6 +43,8 @@ export default function TenantSignup() {
 
   // Successful onboarding data to display
   const [onboardedInfo, setOnboardedInfo] = useState(null);
+  const [existingOccupancies, setExistingOccupancies] = useState([]);
+  const [showMultiPrompt, setShowMultiPrompt] = useState(false);
 
   // Check user session and whether they are already checked in
   useEffect(() => {
@@ -50,18 +52,16 @@ export default function TenantSignup() {
       if (isAuthenticated && user) {
         setLoading(true);
         try {
-          // Check if user has an active tenant record
-          const { data: activeTenant, error } = await supabase
+          // Check if user has active tenant records
+          const { data: activeTenantsList, error } = await supabase
             .from("tenants")
             .select("*")
             .eq("user_id", user.id)
-            .eq("status", "Active")
-            .maybeSingle();
+            .eq("status", "Active");
 
-          if (activeTenant) {
-            // Already onboarded, send to portal
-            toast({ title: "Already checked in!", description: "Redirecting you to the portal." });
-            navigate(isDemo ? "/demo/tenant" : "/", { replace: true });
+          if (activeTenantsList && activeTenantsList.length > 0) {
+            setExistingOccupancies(activeTenantsList);
+            setShowMultiPrompt(true);
           } else {
             // Skip account creation, proceed directly to unit selection
             setStep(2);
@@ -301,7 +301,7 @@ export default function TenantSignup() {
         </div>
 
         {/* Step Indicator */}
-        {step < 3 && (
+        {step < 3 && !showMultiPrompt && (
           <div className="flex items-center justify-center gap-3 mb-6">
             <span className={`text-[10px] font-extrabold px-3 py-1 rounded-full border transition-all duration-300 ${
               step === 1 
@@ -328,8 +328,55 @@ export default function TenantSignup() {
           <div className="absolute -top-24 -left-24 w-48 h-48 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
           <div className="absolute -bottom-24 -right-24 w-48 h-48 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
 
-          {/* STEP 1: Registration or Sign In Form */}
-          {step === 1 && (
+          {showMultiPrompt ? (
+            <div className="space-y-4 relative z-10 text-center py-2">
+              <div className="mx-auto w-12 h-12 bg-indigo-500/10 rounded-xl flex items-center justify-center border border-indigo-500/20 text-indigo-400 mb-2">
+                <Building2 className="w-6 h-6" />
+              </div>
+              <h2 className="text-base font-bold text-white">Active Occupancies</h2>
+              <p className="text-xs text-slate-400 max-w-sm mx-auto">
+                You are currently checked in to the following units under this account:
+              </p>
+              
+              <div className="space-y-2 max-h-48 overflow-y-auto py-1">
+                {existingOccupancies.map((occ) => (
+                  <div key={occ.id} className="bg-slate-950/40 border border-slate-800 rounded-xl p-3 text-left flex justify-between items-center">
+                    <div>
+                      <p className="text-xs font-bold text-slate-200">{occ.property_name}</p>
+                      <p className="text-[10px] text-slate-400">Unit {occ.unit_number}</p>
+                    </div>
+                    <span className="text-[10px] text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2 py-0.5 rounded-full font-semibold">
+                      Active
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="space-y-2 pt-3">
+                <Button
+                  onClick={() => {
+                    setShowMultiPrompt(false);
+                    setStep(2);
+                    loadProperties();
+                  }}
+                  className="w-full h-11 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-semibold text-xs tracking-wider uppercase rounded-xl transition-all duration-200"
+                >
+                  Link Another Unit
+                </Button>
+                
+                <Button
+                  variant="outline"
+                  onClick={() => navigate(isDemo ? "/demo/tenant" : "/", { replace: true })}
+                  className="w-full h-11 bg-transparent border-slate-800 hover:bg-slate-900 text-slate-300 hover:text-white font-semibold text-xs tracking-wider uppercase rounded-xl transition-all"
+                >
+                  Go to Resident Portal
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <>
+              {/* STEP 1: Registration or Sign In Form */}
+              {step === 1 && (
             <div className="space-y-4 relative z-10">
               {isSignIn ? (
                 <form onSubmit={handleSignIn} className="space-y-4">
@@ -591,6 +638,8 @@ export default function TenantSignup() {
                 Enter Resident Portal
               </Button>
             </div>
+          )}
+            </>
           )}
 
         </div>
