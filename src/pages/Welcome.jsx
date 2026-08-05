@@ -3,8 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
 import { 
   Building2, ShieldCheck, Users,
-  CheckCircle, Play, Mail, Info, Wallet,
-  TrendingUp, FileSpreadsheet, Key, Wrench, Sparkles, MessageSquare
+  CheckCircle, Mail, Info, Wallet,
+  TrendingUp, FileSpreadsheet, Key, Wrench, MessageSquare
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -152,15 +152,30 @@ export default function Welcome() {
           </div>
         </section>
 
-        {/* Agent Pitch Suite */}
+        {/* About Us */}
+        <section className="bg-slate-900/40 border border-slate-900 rounded-3xl p-6 md:p-8 space-y-4">
+          <div className="space-y-1.5">
+            <h2 className="text-xl font-bold font-outfit text-white">About Us</h2>
+            <p className="text-xs text-slate-400">
+              Transforming property operations through unified digital ledgers.
+            </p>
+          </div>
+          <div className="text-xs text-slate-300 leading-relaxed space-y-3">
+            <p>
+              ApartaBase is a premium, next-generation property management ecosystem built for modern real estate operations. By connecting property agents, landlords, caretakers, and tenants in a single synchronized ledger, we eliminate manual friction, reduce accounting overhead, and build long-term trust between owners and managers.
+            </p>
+            <p>
+              Our mission is to replace legacy spreadsheets with real-time financial transparency, mobile-first maintenance operations, and self-service resident onboarding.
+            </p>
+          </div>
+        </section>
+
+        {/* Our Services & Solutions */}
         <section className="bg-slate-900/40 border border-slate-900 rounded-3xl p-6 md:p-8 space-y-6">
           <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-[10px] font-extrabold uppercase tracking-wider">
-              <Sparkles className="w-3 h-3" /> Agent Sales Tools
-            </div>
-            <h2 className="text-xl font-bold font-outfit text-white">Agent Pitch Suite: Selling ApartaBase to Landlords</h2>
+            <h2 className="text-xl font-bold font-outfit text-white">Core Services & Solutions</h2>
             <p className="text-xs text-slate-400">
-              Win more property management contracts by demonstrating these 4 tech-driven advantages to property owners.
+              Modern digital services designed to streamline estate management and lease operations.
             </p>
           </div>
 
@@ -169,9 +184,9 @@ export default function Welcome() {
               <div className="w-9 h-9 rounded-xl bg-indigo-500/10 flex items-center justify-center border border-indigo-500/20 text-indigo-400">
                 <TrendingUp className="w-4 h-4" />
               </div>
-              <h3 className="text-sm font-bold text-white">100% Automated Reconciliation</h3>
+              <h3 className="text-sm font-bold text-white">Automated Rental Reconciliation</h3>
               <p className="text-xs text-slate-400 leading-relaxed">
-                Demonstrate how M-Pesa payments instantly trigger callback reconciliation in the ledger, completely eliminating manual bank statement matching and rent collection disputes.
+                Rent collection is monitored via secure automated callback gateways (e.g. M-Pesa). Payments instantly reconcile against active invoices, completely eliminating manual statement matching and bookkeeping errors.
               </p>
             </div>
 
@@ -179,9 +194,9 @@ export default function Welcome() {
               <div className="w-9 h-9 rounded-xl bg-emerald-500/10 flex items-center justify-center border border-emerald-500/20 text-emerald-400">
                 <Key className="w-4 h-4" />
               </div>
-              <h3 className="text-sm font-bold text-white">Zero-Paperwork Onboarding</h3>
+              <h3 className="text-sm font-bold text-white">Digital Resident Onboarding</h3>
               <p className="text-xs text-slate-400 leading-relaxed">
-                Show how tenants scan a QR flyer at the gate, register, occupy vacant units, and establish their digital leases in under 2 minutes. Saves agents hours of manual onboarding.
+                Tenants check in and secure leases online. Scanning a unit QR code signage allows residents to self-signup, select vacant units, sign digital lease agreements, and pay deposits in minutes.
               </p>
             </div>
 
@@ -191,7 +206,7 @@ export default function Welcome() {
               </div>
               <h3 className="text-sm font-bold text-white">Owner Transparency Ledger</h3>
               <p className="text-xs text-slate-400 leading-relaxed">
-                Landlords get private portals to inspect real-time rent collection rates, occupancy charts, and disbursement ledgers, building absolute trust and long-term partnership.
+                Property owners get direct access to performance analytics. Landlords monitor rent collection percentages, download occupancy schedules, and track monthly agent commission payouts transparently.
               </p>
             </div>
 
@@ -199,22 +214,22 @@ export default function Welcome() {
               <div className="w-9 h-9 rounded-xl bg-amber-500/10 flex items-center justify-center border border-amber-500/20 text-amber-400">
                 <Wrench className="w-4 h-4" />
               </div>
-              <h3 className="text-sm font-bold text-white">Proactive Maintenance Tracking</h3>
+              <h3 className="text-sm font-bold text-white">Smart Maintenance Operations</h3>
               <p className="text-xs text-slate-400 leading-relaxed">
-                Tenants upload repair orders directly with images. Caretakers assign contractors instantly, resolving property damages faster to maintain and protect the landlord&apos;s asset value.
+                Tenants upload repair orders directly. Caretakers inspect tickets and dispatch contractors immediately, resolving physical building issues quickly to maintain and protect property asset values.
               </p>
             </div>
           </div>
 
-          {/* How to Pitch Script Card */}
+          {/* Elevator Pitch Helper Card */}
           <div className="bg-gradient-to-r from-indigo-950/30 to-purple-950/30 border border-indigo-900/30 rounded-2xl p-5 flex flex-col md:flex-row gap-4 items-start">
             <div className="w-8 h-8 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center shrink-0 mt-0.5">
               <MessageSquare className="w-4 h-4" />
             </div>
             <div className="space-y-2">
-              <h4 className="text-xs font-extrabold uppercase tracking-wider text-indigo-300">Landlord Pitch Script</h4>
+              <h4 className="text-xs font-extrabold uppercase tracking-wider text-indigo-300">Landlord Presentation Script</h4>
               <p className="text-xs text-slate-300 leading-relaxed italic">
-                &ldquo;Mr. Landlord, we manage your properties using ApartaBase. Unlike other agents who match rent manually, our system reconciles payments instantly via automated M-Pesa gateways. Tenants onboard themselves digitally in minutes, and we give you an owner portal to monitor occupancy, payments, and payouts live from your phone.&rdquo;
+                &ldquo;Mr. Landlord, we manage your properties using ApartaBase. Unlike other agents who match rent manually, our system reconciles payments instantly via automated gateways. Tenants onboard themselves digitally in minutes, and we give you an owner portal to monitor occupancy, payments, and payouts live from your phone.&rdquo;
               </p>
             </div>
           </div>
