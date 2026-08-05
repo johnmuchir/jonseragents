@@ -3,7 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
 import { 
   Building2, ShieldCheck, Users,
-  CheckCircle, Play, Mail, Info, Wallet
+  CheckCircle, Play, Mail, Info, Wallet,
+  TrendingUp, FileSpreadsheet, Key, Wrench, Sparkles, MessageSquare
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -151,6 +152,74 @@ export default function Welcome() {
           </div>
         </section>
 
+        {/* Agent Pitch Suite */}
+        <section className="bg-slate-900/40 border border-slate-900 rounded-3xl p-6 md:p-8 space-y-6">
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-[10px] font-extrabold uppercase tracking-wider">
+              <Sparkles className="w-3 h-3" /> Agent Sales Tools
+            </div>
+            <h2 className="text-xl font-bold font-outfit text-white">Agent Pitch Suite: Selling ApartaBase to Landlords</h2>
+            <p className="text-xs text-slate-400">
+              Win more property management contracts by demonstrating these 4 tech-driven advantages to property owners.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-4">
+            <div className="bg-slate-950/50 border border-slate-900 rounded-2xl p-5 space-y-3">
+              <div className="w-9 h-9 rounded-xl bg-indigo-500/10 flex items-center justify-center border border-indigo-500/20 text-indigo-400">
+                <TrendingUp className="w-4 h-4" />
+              </div>
+              <h3 className="text-sm font-bold text-white">100% Automated Reconciliation</h3>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Demonstrate how M-Pesa payments instantly trigger callback reconciliation in the ledger, completely eliminating manual bank statement matching and rent collection disputes.
+              </p>
+            </div>
+
+            <div className="bg-slate-950/50 border border-slate-900 rounded-2xl p-5 space-y-3">
+              <div className="w-9 h-9 rounded-xl bg-emerald-500/10 flex items-center justify-center border border-emerald-500/20 text-emerald-400">
+                <Key className="w-4 h-4" />
+              </div>
+              <h3 className="text-sm font-bold text-white">Zero-Paperwork Onboarding</h3>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Show how tenants scan a QR flyer at the gate, register, occupy vacant units, and establish their digital leases in under 2 minutes. Saves agents hours of manual onboarding.
+              </p>
+            </div>
+
+            <div className="bg-slate-950/50 border border-slate-900 rounded-2xl p-5 space-y-3">
+              <div className="w-9 h-9 rounded-xl bg-sky-500/10 flex items-center justify-center border border-sky-500/20 text-sky-400">
+                <FileSpreadsheet className="w-4 h-4" />
+              </div>
+              <h3 className="text-sm font-bold text-white">Owner Transparency Ledger</h3>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Landlords get private portals to inspect real-time rent collection rates, occupancy charts, and disbursement ledgers, building absolute trust and long-term partnership.
+              </p>
+            </div>
+
+            <div className="bg-slate-950/50 border border-slate-900 rounded-2xl p-5 space-y-3">
+              <div className="w-9 h-9 rounded-xl bg-amber-500/10 flex items-center justify-center border border-amber-500/20 text-amber-400">
+                <Wrench className="w-4 h-4" />
+              </div>
+              <h3 className="text-sm font-bold text-white">Proactive Maintenance Tracking</h3>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Tenants upload repair orders directly with images. Caretakers assign contractors instantly, resolving property damages faster to maintain and protect the landlord&apos;s asset value.
+              </p>
+            </div>
+          </div>
+
+          {/* How to Pitch Script Card */}
+          <div className="bg-gradient-to-r from-indigo-950/30 to-purple-950/30 border border-indigo-900/30 rounded-2xl p-5 flex flex-col md:flex-row gap-4 items-start">
+            <div className="w-8 h-8 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center shrink-0 mt-0.5">
+              <MessageSquare className="w-4 h-4" />
+            </div>
+            <div className="space-y-2">
+              <h4 className="text-xs font-extrabold uppercase tracking-wider text-indigo-300">Landlord Pitch Script</h4>
+              <p className="text-xs text-slate-300 leading-relaxed italic">
+                &ldquo;Mr. Landlord, we manage your properties using ApartaBase. Unlike other agents who match rent manually, our system reconciles payments instantly via automated M-Pesa gateways. Tenants onboard themselves digitally in minutes, and we give you an owner portal to monitor occupancy, payments, and payouts live from your phone.&rdquo;
+              </p>
+            </div>
+          </div>
+        </section>
+
         {/* Access Info */}
         <section className="bg-slate-900/30 border border-slate-900/80 rounded-3xl p-6 md:p-8">
           <div className="flex flex-col md:flex-row items-start md:items-center gap-5">
@@ -160,9 +229,9 @@ export default function Welcome() {
             <div className="flex-1 space-y-1.5">
               <h2 className="text-base font-bold font-outfit">Getting Real Access</h2>
               <p className="text-xs text-slate-400 leading-relaxed max-w-xl">
-                ApartaBase is a private, invite-only platform. Access is granted exclusively
-                by your property agent who sends a secure registration link directly to your
-                email. There is no self-signup.
+                ApartaBase is a private property management platform. Access is granted
+                by your property agent via a secure email registration link or by scanning
+                the tenant self-signup QR code flyer located at the property gate.
               </p>
             </div>
             <div className="flex items-center gap-2 p-3.5 bg-slate-950/80 border border-slate-900 rounded-xl text-xs text-slate-400 shrink-0">
