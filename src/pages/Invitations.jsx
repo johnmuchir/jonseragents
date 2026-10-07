@@ -27,11 +27,8 @@ export default function Invitations() {
   const [showQrModal, setShowQrModal] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
 
-  const isDemo = window.location.pathname.startsWith("/demo");
   const baseOrigin = "https://jonseragents.vercel.app";
-  const signupUrl = isDemo 
-    ? `${baseOrigin}/demo/tenant-signup` 
-    : `${baseOrigin}/tenant-signup`;
+  const signupUrl = `${baseOrigin}/tenant-signup`;
     
   const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(signupUrl)}&color=ffffff&bgcolor=090d16`;
 

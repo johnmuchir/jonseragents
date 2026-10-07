@@ -68,11 +68,6 @@ export default function Welcome() {
     }
   }, [isAuthenticated, navigate]);
 
-  // Launch demo — just navigate to /demo/:role. No signOut, no localStorage.
-  const handleLaunchDemo = (role) => {
-    navigate(`/demo/${role}`);
-  };
-
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 font-sans selection:bg-indigo-500/30 selection:text-indigo-200">
       {/* Header */}
@@ -86,6 +81,12 @@ export default function Welcome() {
               ApartaBase
             </span>
           </div>
+          <Button
+            onClick={() => navigate("/login")}
+            className="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs px-4 py-2 rounded-xl transition-all shadow-md shadow-indigo-600/20"
+          >
+            Sign In
+          </Button>
         </div>
       </header>
 
@@ -97,9 +98,8 @@ export default function Welcome() {
             ApartaBase Property Management Platform
           </h1>
           <p className="text-base text-slate-400 leading-relaxed">
-            Apartabase is a modern property administration system with dedicated portals
-            for agents, landlords, caretakers, and tenants. Explore the system live,
-            request a signup invite, or try role-based demos.
+            ApartaBase is a modern property administration system with dedicated portals
+            for agents, landlords, caretakers, and tenants. Log in to access your portal or contact your administrator for an invite.
           </p>
         </section>
 
@@ -107,7 +107,7 @@ export default function Welcome() {
         <section className="bg-slate-900/40 border border-slate-900 rounded-3xl p-6 md:p-8 space-y-6">
           <div className="space-y-1.5">
             <h2 className="text-xl font-bold font-outfit">How ApartaBase Works</h2>
-            <p className="text-xs text-slate-400">Select a role below to explore features and launch its interactive demo.</p>
+            <p className="text-xs text-slate-400">Select a role below to explore features.</p>
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
@@ -131,11 +131,11 @@ export default function Welcome() {
             })}
           </div>
 
-          <div className="bg-slate-950/60 border border-slate-900/80 rounded-2xl p-6 grid md:grid-cols-5 gap-6 items-center">
-            <div className="md:col-span-3 space-y-4">
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-indigo-400">Active View</span>
+          <div className="bg-slate-950/60 border border-slate-900/80 rounded-2xl p-6">
+            <div className="space-y-4">
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-indigo-400">Role Capabilities</span>
               <h3 className="text-lg font-bold text-white">{rolesConfig[activeTab].title}</h3>
-              <ul className="space-y-2.5 text-xs text-slate-300">
+              <ul className="grid md:grid-cols-2 gap-2.5 text-xs text-slate-300">
                 {rolesConfig[activeTab].features.map((feature, idx) => (
                   <li key={idx} className="flex items-start gap-2 leading-relaxed">
                     <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
@@ -143,11 +143,6 @@ export default function Welcome() {
                   </li>
                 ))}
               </ul>
-            </div>
-            <div className="md:col-span-2 flex flex-col items-center justify-center p-4 border-t md:border-t-0 md:border-l border-slate-900/80 gap-4">
-              <p className="text-xs text-center text-slate-400 max-w-[200px]">
-                Ready to preview this dashboard with real interactive data?
-              </p>
             </div>
           </div>
         </section>
@@ -229,7 +224,7 @@ export default function Welcome() {
             <div className="space-y-2">
               <h4 className="text-xs font-extrabold uppercase tracking-wider text-indigo-300">Landlord Presentation Script</h4>
               <p className="text-xs text-slate-300 leading-relaxed italic">
-                &ldquo;Mr. Landlord, we manage your properties using ApartaBase. Unlike other agents who match rent manually, our system reconciles payments instantly via automated gateways. Tenants onboard themselves digitally in minutes, and we give you an owner portal to monitor occupancy, payments, and payouts live from your phone.&rdquo;
+                &ldquo;Mr/Mrs. Landlord, we manage your properties using ApartaBase. Unlike other agents who match rent manually, our system reconciles payments instantly via automated gateways. Tenants onboard themselves digitally in minutes, and we give you an owner portal to monitor occupancy, payments, and payouts live from your phone.&rdquo;
               </p>
             </div>
           </div>

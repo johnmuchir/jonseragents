@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useAuth } from "@/lib/AuthContext";
 import { supabase } from "@/lib/supabase";
-import { resetMockDb } from "@/lib/mockDb";
 import { DoorOpen, Phone, Calendar, Home, User as UserIcon, FileText, FileCheck, Wallet, AlertTriangle, Loader2 } from "lucide-react";
 import PageHeader from "@/components/layout/PageHeader";
 import LoadingSpinner from "@/components/shared/LoadingSpinner";

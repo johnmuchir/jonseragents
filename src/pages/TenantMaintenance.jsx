@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { entities } from "@/api/supabaseClient";
-import { loadDemoTenant } from "@/lib/demoTenant";
+import { useAuth } from "@/lib/AuthContext";
 import { Wrench, Plus, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,6 +27,7 @@ const statusColors = {
 };
 
 export default function TenantMaintenance() {
+  const { activeTenant } = useAuth();
   const [tenant, setTenant] = useState(null);
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -37,14 +38,13 @@ export default function TenantMaintenance() {
 
   useEffect(() => {
     loadData();
-  }, []);
+  }, [activeTenant]);
 
   const loadData = async () => {
     try {
-      const { tenant: t } = await loadDemoTenant();
-      if (t) {
-        setTenant(t);
-        const reqs = await entities.MaintenanceRequest.filter({ tenant_id: t.id }, "-created_date");
+      if (activeTenant) {
+        setTenant(activeTenant);
+        const reqs = await entities.MaintenanceRequest.filter({ tenant_id: activeTenant.id }, "-created_date");
         setRequests(reqs);
       }
     } catch (e) {

@@ -1,18 +1,6 @@
-/**
- * supabase.js
- *
- * Exports the real Supabase client for all authenticated app routes.
- * Demo routes (/demo/*) use mockSupabase from @/lib/mockSupabase instead.
- *
- * The Proxy below transparently switches to the mock client when the current
- * URL is inside /demo/ — this means all existing page-level components work
- * in both contexts without any import changes.
- */
-
 import { createClient } from '@supabase/supabase-js';
-import { isDemoMode, mockAuth, mockSupabase } from './mockSupabase';
 
-let realSupabase;
+let client;
 try {
   const isUrlValid = (url) => {
     try {
@@ -27,11 +15,11 @@ try {
   const supabaseUrl = rawUrl && isUrlValid(rawUrl) ? rawUrl : 'https://placeholder-project.supabase.co';
   const supabaseAnonKey = rawKey || 'placeholder-anon-key';
 
-  realSupabase = createClient(supabaseUrl, supabaseAnonKey);
+  client = createClient(supabaseUrl, supabaseAnonKey);
 } catch (err) {
   console.error('Failed to initialize real Supabase client:', err);
   // Minimal fallback so the app doesn't crash on misconfiguration
-  realSupabase = {
+  client = {
     auth: {
       async getSession()           { return { data: { session: null }, error: null }; },
       async getUser()              { return { data: { user: null },    error: null }; },
@@ -57,17 +45,4 @@ try {
   };
 }
 
-// ---------------------------------------------------------------------------
-// Transparent Proxy — routes to mockSupabase when inside /demo/* paths,
-// otherwise falls through to the real Supabase client.
-// ---------------------------------------------------------------------------
-export const supabase = new Proxy(realSupabase, {
-  get(target, prop) {
-    if (isDemoMode()) {
-      if (prop === 'from')  return mockSupabase.from.bind(mockSupabase);
-      if (prop === 'auth')  return mockAuth;
-    }
-    const value = target[prop];
-    return typeof value === 'function' ? value.bind(target) : value;
-  }
-});
+export const supabase = client;

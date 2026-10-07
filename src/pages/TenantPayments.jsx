@@ -208,28 +208,23 @@ export default function TenantPayments() {
     }
 
     try {
-      const isDemo = window.location.pathname.startsWith('/demo/') || !import.meta.env.VITE_SUPABASE_URL;
-
-      if (isDemo) {
-        await simulateStkPush(payAmt, cleanPhone, shortcode, accountReference);
-      } else {
-        const { data: sessionData } = await supabase.auth.getSession();
-        const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/mpesa`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${sessionData.session?.access_token || ""}`,
-          },
-          body: JSON.stringify({
-            amount: payAmt,
-            phone: cleanPhone,
-            shortcode: shortcode,
-            accountReference: accountReference,
-            tenantId: tenant.id,
-            invoiceId: selectedInvoice.id,
-            mpesaType: property.mpesa_type || "paybill",
-          }),
-        });
+      const { data: sessionData } = await supabase.auth.getSession();
+      const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/mpesa`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${sessionData.session?.access_token || ""}`,
+        },
+        body: JSON.stringify({
+          amount: payAmt,
+          phone: cleanPhone,
+          shortcode: shortcode,
+          accountReference: accountReference,
+          tenantId: tenant.id,
+          invoiceId: selectedInvoice.id,
+          mpesaType: property.mpesa_type || "paybill",
+        }),
+      });
 
         if (!response.ok) {
           if (response.status === 404) {
@@ -248,7 +243,6 @@ export default function TenantPayments() {
         } else {
           throw new Error(data.ResponseDescription || "Safaricom rejected the request");
         }
-      }
     } catch (err) {
       console.error("M-Pesa Express Error:", err);
       setStkState("error");

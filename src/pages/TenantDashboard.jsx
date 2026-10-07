@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useAuth } from "@/lib/AuthContext";
 import { supabase } from "@/lib/supabase";
-import { resetMockDb } from "@/lib/mockDb";
 import { Link, useNavigate } from "react-router-dom";
 import { DoorOpen, CreditCard, CheckCircle2, Clock, LogOut, TrendingUp, AlertCircle, Wallet, ShieldCheck } from "lucide-react";
 import PageHeader from "@/components/layout/PageHeader";

@@ -15,9 +15,7 @@ export default function TenantSignup() {
   const { toast } = useToast();
   const navigate = useNavigate();
   const { user, isAuthenticated, refetchProfile } = useAuth();
-  
-  const isDemo = window.location.pathname.startsWith("/demo/");
-  
+
   // Steps: 1 = Signup, 2 = Select Unit, 3 = Success
   const [step, setStep] = useState(1);
   const [isSignIn, setIsSignIn] = useState(false);
@@ -78,7 +76,7 @@ export default function TenantSignup() {
       }
     }
     initCheck();
-  }, [isAuthenticated, user, navigate, isDemo]);
+  }, [isAuthenticated, user, navigate]);
 
   // Load properties for Step 2
   const loadProperties = async () => {
@@ -366,7 +364,7 @@ export default function TenantSignup() {
                 
                 <Button
                   variant="outline"
-                  onClick={() => navigate(isDemo ? "/demo/tenant" : "/", { replace: true })}
+                  onClick={() => navigate("/", { replace: true })}
                   className="w-full h-11 bg-transparent border-slate-800 hover:bg-slate-900 text-slate-300 hover:text-white font-semibold text-xs tracking-wider uppercase rounded-xl transition-all"
                 >
                   Go to Resident Portal
@@ -632,7 +630,7 @@ export default function TenantSignup() {
               </div>
 
               <Button
-                onClick={() => navigate(isDemo ? "/demo/tenant" : "/tenant/unit", { replace: true })}
+                onClick={() => navigate("/tenant/unit", { replace: true })}
                 className="w-full h-11 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-semibold text-xs tracking-wider uppercase rounded-xl transition-all duration-200"
               >
                 Enter Resident Portal

@@ -90,6 +90,8 @@ export function AuthProvider({ children }) {
         setActiveTenants([]);
         setActiveTenantState(null);
       }
+    } catch (err) {
+      console.error('Error during initAuth:', err);
     } finally {
       setIsLoadingAuth(false);
     }
@@ -99,12 +101,17 @@ export function AuthProvider({ children }) {
     initAuth();
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-      if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
+      if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
         if (session?.user) {
           const p = await fetchProfile(session.user.id);
           setUser(session.user);
           setProfile(p);
           await loadTenantProfiles(session.user.id, session.user.email);
+        } else {
+          setUser(null);
+          setProfile(null);
+          setActiveTenants([]);
+          setActiveTenantState(null);
         }
       } else if (event === 'SIGNED_OUT') {
         setUser(null);
