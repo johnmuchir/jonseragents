@@ -93,7 +93,7 @@ export default function Dashboard() {
     <div>
       <PageHeader
         title={`Habari, ${firstName} 👋`}
-        subtitle="ApartaBase — Property Management"
+        subtitle="Apartabase — Property Management Systems"
       />
 
       <div className="max-w-lg mx-auto px-4 py-5 space-y-5">

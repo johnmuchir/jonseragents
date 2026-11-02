@@ -291,7 +291,7 @@ export default function TenantSignup() {
               <Building2 className="w-5.5 h-5.5 text-white" />
             </div>
             <span className="font-extrabold text-xl tracking-tight bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent font-outfit">
-              ApartaBase
+              JonserAgents
             </span>
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-white">Resident Portal Onboarding</h1>

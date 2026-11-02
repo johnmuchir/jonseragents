@@ -15,10 +15,10 @@ export function generatePaymentReceiptPdf(payment, invoice, receiptNumber) {
   doc.setTextColor(255, 255, 255);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(18);
-  doc.text("ApartaBase", margin, 34);
+  doc.text("JonserAgents", margin, 34);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
-  doc.text("Property Management Receipt", margin, 50);
+  doc.text("Property Management Systems", margin, 50);
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(13);

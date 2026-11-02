@@ -27,8 +27,8 @@ export default function Invitations() {
   const [showQrModal, setShowQrModal] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
 
-  const baseOrigin = "https://jonseragents.vercel.app";
-  const signupUrl = `${baseOrigin}/tenant-signup`;
+  const baseOrigin = "https://www.apartabase.com/welcome";
+  const signupUrl = `${baseOrigin}/Welcome`;
     
   const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(signupUrl)}&color=ffffff&bgcolor=090d16`;
 
@@ -48,7 +48,7 @@ export default function Invitations() {
         backgroundColor: "#090d16",
       });
       const link = document.createElement("a");
-      link.download = "apartabase-tenant-onboarding.png";
+      link.download = "Apartabase-tenant-onboarding.png";
       link.href = canvas.toDataURL("image/png");
       link.click();
       toast({ title: "Flyer downloaded successfully!" });
@@ -137,7 +137,7 @@ export default function Invitations() {
           <EmptyState
             icon={Mail}
             title="No invitations yet"
-            description="Invite agents, landlords, caretakers, or tenants to register on ApartaBase."
+            description="Invite agents, landlords, caretakers, or tenants to register on Apartabase."
             actionLabel="Send Invitation"
             onAction={() => setShowForm(true)}
           />
@@ -260,7 +260,7 @@ export default function Invitations() {
                   <QrCode className="w-4 h-4 text-white" />
                 </div>
                 <span className="font-extrabold text-xs tracking-tight bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent font-outfit">
-                  ApartaBase
+                  JonserAgents
                 </span>
               </div>
 

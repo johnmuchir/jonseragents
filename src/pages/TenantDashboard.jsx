@@ -66,7 +66,7 @@ export default function TenantDashboard() {
 
     return (
       <div>
-        <PageHeader title="ApartaBase" />
+        <PageHeader title="JonserAgents" />
         <div className="max-w-lg mx-auto px-4 py-10 space-y-4">
           {/* Dormant card */}
           <div className="bg-muted/40 border border-border p-6 rounded-2xl shadow-sm space-y-4">

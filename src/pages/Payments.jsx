@@ -117,7 +117,7 @@ export default function Payments() {
                 if (me?.email) {
                     await integrations.Core.SendEmail({
                         to: me.email,
-                        from_name: "ApartaBase",
+                        from_name: "JonserAgents",
                         subject: `New rent payment — KES ${parseInt(form.amount).toLocaleString()}`,
                         body: `A new rent payment has been recorded.\n\nTenant: ${tenant?.full_name || "—"}\nUnit: ${tenant?.unit_number || "—"}\nProperty: ${tenant?.property_name || "—"}\nAmount: KES ${parseInt(form.amount).toLocaleString()}\nMonth: ${form.month_for}\nMethod: ${form.payment_method}\nReference: ${form.reference || "—"}\nDate: ${form.payment_date}`,
                     });

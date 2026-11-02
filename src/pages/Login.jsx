@@ -121,7 +121,7 @@ export default function Login() {
   return (
     <AuthLayout
       icon={Lock}
-      title="ApartaBase"
+      title="JonserAgents"
       subtitle="Sign in to manage your properties."
       footer={
         <span className="text-xs text-muted-foreground">

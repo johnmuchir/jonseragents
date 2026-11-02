@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   LayoutDashboard, DoorOpen, CreditCard, Building2, Users,
-  Wrench, Bell, Wallet, MoreHorizontal, Settings
+  Wrench, Bell, Wallet, MoreHorizontal, Settings, FileText
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/AuthContext";
@@ -128,6 +128,16 @@ export default function MobileNav() {
               )}
             </div>
             <span className="text-[10px] font-medium text-foreground">Notices</span>
+          </Link>
+          <Link
+            to="/brochure"
+            onClick={() => setShowMore(false)}
+            className="flex flex-col items-center gap-1.5 p-2 rounded-xl hover:bg-muted/40 transition-colors"
+          >
+            <div className="w-10 h-10 rounded-full bg-purple-50 flex items-center justify-center text-purple-600">
+              <FileText className="w-5 h-5" />
+            </div>
+            <span className="text-[10px] font-medium text-foreground">Brochure</span>
           </Link>
           <Link
             to="/settings"

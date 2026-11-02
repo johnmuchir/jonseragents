@@ -70,10 +70,10 @@ export default function RentReminders() {
           try {
             const body = `Hello ${tenant.full_name},\n\nThis is a friendly reminder that your rent of ${formatKES(
               inv.total
-            )} for ${inv.month_for} (Unit ${inv.unit_number}) is due on ${inv.due_date}.\n\nPlease make your payment via M-Pesa before the due date to avoid late fees.\n\nThank you,\nApartaBase`;
+            )} for ${inv.month_for} (Unit ${inv.unit_number}) is due on ${inv.due_date}.\n\nPlease make your payment via M-Pesa before the due date to avoid late fees.\n\nThank you,\nJonserAgents`;
             await integrations.Core.SendEmail({
               to: tenant.email,
-              from_name: "ApartaBase",
+              from_name: "JonserAgents",
               subject: `Rent Due Reminder — ${inv.month_for}`,
               body,
             });

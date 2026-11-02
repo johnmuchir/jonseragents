@@ -1,4 +1,4 @@
-const CACHE_NAME = 'apartabase-cache-v2'; // Bumped cache version to invalidate old cache
+const CACHE_NAME = 'Apartabase-cache-v2'; // Bumped cache version to invalidate old cache
 const ASSETS = [
   '/manifest.json',
   '/icon-192.png',

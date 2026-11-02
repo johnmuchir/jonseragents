@@ -6,6 +6,8 @@ import { useAuth } from "@/lib/AuthContext";
 import AppLayout from "@/components/layout/AppLayout";
 import ProtectedRoute from "@/components/ProtectedRoute";
 
+import Brochure from "@/pages/Brochure";
+
 // Public Pages & Auth
 import Welcome from "@/pages/Welcome";
 import Login from "@/pages/Login";
@@ -58,6 +60,7 @@ export default function App() {
     <Routes>
       {/* Public / Auth Pages */}
       <Route path="/welcome"         element={<Welcome />} />
+      <Route path="/brochure"        element={<Brochure />} />
       <Route path="/login"           element={<Login />} />
       <Route path="/accept-invite"   element={<AcceptInvite />} />
       <Route path="/tenant-signup"   element={<TenantSignup />} />
@@ -77,6 +80,7 @@ export default function App() {
           <Route path="/maintenance"           element={<AgentMaintenance />} />
           <Route path="/notices"               element={<Notices />} />
           <Route path="/invitations"           element={<Invitations />} />
+          <Route path="/brochure"              element={<Brochure />} />
           <Route path="/settings"              element={<Settings />} />
           <Route path="/payouts"               element={<Payouts />} />
           <Route path="/tenant/unit"           element={<TenantUnit />} />

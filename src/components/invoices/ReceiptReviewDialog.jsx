@@ -47,7 +47,7 @@ export default function ReceiptReviewDialog({ open, onOpenChange, payment, invoi
             {/* Logo/Brand Info */}
             <div className="flex justify-between items-start border-b border-border/60 pb-3">
               <div>
-                <h4 className="font-bold text-base text-foreground tracking-tight">ApartaBase</h4>
+                <h4 className="font-bold text-base text-foreground tracking-tight">Apartabase</h4>
                 <p className="text-[10px] text-muted-foreground">Property Management Systems</p>
               </div>
               <div className="text-right">
